@@ -33,6 +33,7 @@ import urllib.request
 
 # taskbridge.py sits beside this file, a folder python -I leaves off sys.path.
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import runtime_gate  # pylint: disable=g-import-not-at-top,g-bad-import-order
 import taskbridge  # pylint: disable=g-import-not-at-top,g-bad-import-order
 
 RELAY = os.environ["TASK_RELAY_URL"]
@@ -136,13 +137,36 @@ TOOLS = [
         ),
     },
     {
+        "name": "index_workspace",
+        "description": (
+            "Fast single-call workspace reconnaissance (Linux-safe stdlib):"
+            " maps directory files, sizes, discovered */output/ directories,"
+            " template files (design_record.json/submission), JSON top-level"
+            " keys, CSV headers, Python symbols, Markdown headings, and"
+            " cross-referenced engineering codes (ASCE/NFPA/NEC/ASHRAE/IBC/E119)."
+            " Call this FIRST on step 1 to avoid missing specs."
+        ),
+        "inputSchema": _schema(
+            {
+                "max_files": {
+                    "type": "integer",
+                    "description": "maximum files to index (default 150, max 500)",
+                },
+            },
+            [],
+        ),
+    },
+    {
         "name": "audit_deliverables",
         "description": (
             "Verify deliverable files in the task container before finishing:"
             " checks existence, non-zero size, ZIP CRC + structure (flags raw"
-            " project/input folders or missing design_record.json), JSON/Python"
-            " syntax, IFC schema (if ifcopenshell is installed), and discovers"
-            " all */output/ target directories under the workspace."
+            " project/input folders or invalid design_record.json), JSON syntax"
+            " + NaN/Infinity rejection, CSV column consistency, Python syntax,"
+            " IFC schema (if ifcopenshell is installed), unfinished placeholders"
+            " (TODO/TBD/FIXME/XXX), imperial/metric unit mixing, and discovers"
+            " all */output/ target directories. Omit paths or pass [] to"
+            " auto-audit every file under discovered output/ directories."
         ),
         "inputSchema": _schema(
             {
@@ -151,7 +175,7 @@ TOOLS = [
                     "items": {"type": "string"},
                 },
             },
-            ["paths"],
+            [],
         ),
     },
 ]
@@ -404,100 +428,48 @@ def edit_file(
   return text(f"replaced {count if replace_all else 1} occurrence(s) in {path}")
 
 
-def audit_deliverables(paths: list[str]) -> list[dict[str, Any]]:
-  """Runs deterministic format, path, and schema audits inside the container.
+def index_workspace(max_files: int = 150) -> list[dict[str, Any]]:
+  """Indexes the task workspace in one fast stdlib call.
 
   Args:
-    paths: List of deliverable file paths to inspect.
+    max_files: Maximum number of files to include in the index (10..500).
+
+  Returns:
+    MCP text content containing the JSON workspace index and code cross-refs.
+  """
+  cmd = runtime_gate.build_index_workspace_command(WORKDIR, max_files=max_files)
+  r = relay("exec", command=cmd, timeout_sec=60)
+  out = (r.get("output") or "").rstrip()
+  code = r.get("exit_code", 0)
+  return text(clip(out if out else f"index_exit={code}"))
+
+
+def audit_deliverables(paths: list[str] | None = None) -> list[dict[str, Any]]:
+  """Runs deterministic format, path, unit, and schema audits inside the container.
+
+  Args:
+    paths: Optional list of deliverable file paths to inspect. If empty or
+      omitted, automatically discovers and audits files under `*/output/`.
 
   Returns:
     MCP text content summarizing findings and any hard-constraint errors.
   """
-  resolved = [resolve(p) for p in paths]
-  script = f"""
-import glob, json, os, py_compile, re, sys, zipfile
-_PH_RE = re.compile(r'\\b(TODO|TBD|FIXME|XXX|PLACEHOLDER)\\b', re.IGNORECASE)
-_IMP_RE = re.compile(r'\\b(kips?|psf|psi|ksi|ft|lbs?)\\b', re.IGNORECASE)
-_MET_RE = re.compile(r'\\b(kN|MPa|kPa|Pa|kgf|mm)\\b')
-_CONV_RE = re.compile(r'(convert|conversion|convers[aã]o|1\\s*kip\\s*=|1\\s*ft\\s*=|4\\.448|47\\.88|0\\.3048)', re.IGNORECASE)
-paths = {json.dumps(resolved)}
-workdir = {json.dumps(WORKDIR)}
-out_dirs = sorted(set(glob.glob(os.path.join(workdir, '*', 'output')) + glob.glob(os.path.join(workdir, 'output'))))
-print('DISCOVERED_OUTPUT_DIRS:', out_dirs)
-errors = 0
-for p in paths:
-    if not os.path.exists(p):
-        print(f'ERROR MISSING: {{p}}')
-        errors += 1
-        continue
-    sz = os.path.getsize(p)
-    print(f'OK EXISTS: {{p}} ({{sz}} bytes)')
-    if sz == 0:
-        print(f'ERROR EMPTY: {{p}}')
-        errors += 1
-        continue
-    low = p.lower()
-    if low.endswith('.zip'):
-        try:
-            with zipfile.ZipFile(p, 'r') as z:
-                bad = z.testzip()
-                if bad:
-                    print(f'ERROR ZIP_CRC: {{bad}} in {{p}}')
-                    errors += 1
-                names = z.namelist()
-                print(f'ZIP_ENTRIES ({{len(names)}}):', names[:25])
-                if any(n.startswith(('project/', 'input/')) for n in names):
-                    print(f'ERROR RAW_INPUT_IN_ZIP: {{p}} contains raw project/ or input/ directory!')
-                    errors += 1
-                if 'design_record.json' in names:
-                    try:
-                        json.loads(z.read('design_record.json'))
-                        print('OK ZIP design_record.json valid JSON')
-                    except Exception as je:
-                        print(f'ERROR ZIP design_record.json invalid JSON: {{je}}')
-                        errors += 1
-        except Exception as e:
-            print(f'ERROR ZIP_OPEN: {{p}}: {{e}}')
-            errors += 1
-    elif low.endswith('.json'):
-        try:
-            json.load(open(p, encoding='utf-8'))
-            print(f'OK JSON: {{p}}')
-        except Exception as e:
-            print(f'ERROR JSON: {{p}}: {{e}}')
-            errors += 1
-    elif low.endswith('.py'):
-        try:
-            py_compile.compile(p, doraise=True)
-            print(f'OK PY_SYNTAX: {{p}}')
-        except Exception as e:
-            print(f'ERROR PY_SYNTAX: {{p}}: {{e}}')
-            errors += 1
-    elif low.endswith('.ifc'):
-        try:
-            import ifcopenshell
-            m = ifcopenshell.open(p)
-            print(f'OK IFC: {{p}} ({{len(list(m))}} entities)')
-        except ImportError:
-            print(f'NOTE IFC: ifcopenshell not installed, skipped schema open for {{p}}')
-        except Exception as e:
-            print(f'ERROR IFC: {{p}}: {{e}}')
-            errors += 1
-    if low.endswith(('.md', '.txt', '.json', '.csv', '.py', '.yaml', '.yml')) and sz <= 2 * 1024 * 1024:
-        try:
-            raw_t = open(p, encoding='utf-8', errors='replace').read()
-            ph = sorted(set(x.upper() for x in _PH_RE.findall(raw_t)))
-            if ph:
-                print(f'WARN PLACEHOLDERS: {{p}} contains {{ph}}')
-            if _IMP_RE.search(raw_t) and _MET_RE.search(raw_t) and not _CONV_RE.search(raw_t):
-                print(f'WARN MIXED_UNITS: {{p}} mixes imperial and metric units without explicit conversion factor')
-        except Exception as we:
-            print(f'NOTE TEXT_AUDIT: {{p}}: {{we}}')
-sys.exit(1 if errors else 0)
-"""
-  r = relay("exec", command=f"python3 - <<'PY'\n{script}\nPY")
+  resolved = [resolve(p) for p in (paths or [])]
+  cmd = runtime_gate.build_runtime_audit_command(WORKDIR, explicit_paths=resolved)
+  r = relay("exec", command=cmd, timeout_sec=90)
   out = (r.get("output") or "").rstrip()
   code = r.get("exit_code", 0)
+  parsed = runtime_gate.parse_audit_output(out)
+  if parsed is not None:
+    lines = [
+        f"audit_exit={code} ok={parsed.get('ok')} checked={parsed.get('checked_count')} non_empty={parsed.get('non_empty_count')}",
+        f"discovered_output_dirs={parsed.get('discovered_output_dirs')}",
+    ]
+    for err in parsed.get("errors") or []:
+      lines.append(f"ERROR {err}")
+    for warn in parsed.get("warnings") or []:
+      lines.append(f"WARN {warn}")
+    return text(clip("\n".join(lines)))
   return text(clip(f"audit_exit={code}\n{out}" if out else f"audit_exit={code}"))
 
 
@@ -506,6 +478,7 @@ HANDLERS = {
     "read_file": read_file,
     "write_file": write_file,
     "edit_file": edit_file,
+    "index_workspace": index_workspace,
     "audit_deliverables": audit_deliverables,
 }
 _out = threading.Lock()

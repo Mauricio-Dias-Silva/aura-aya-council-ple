@@ -1,0 +1,341 @@
+# Copyright 2026 Mauricio Dias da Silva (AURA Sovereign Engineering)
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Deterministic, zero-dependency runtime audit & workspace indexer for PLE.
+
+Used in two places inside the Linux container (stdlib only, no Win32 APIs):
+1. `task_mcp.py`: exposes `index_workspace` and enhanced `audit_deliverables`.
+2. `serve.py`: runs `build_runtime_audit_command()` after an agent turn via
+   `session.exec(...)` so missing/corrupt deliverables trigger an automatic
+   repair retry outside the LLM's control.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from typing import Any
+
+# Embedded Python snippet executed inside the remote Linux task container.
+# Keeps everything 100% stdlib and outputs a single parseable marker line:
+#   AURA_AUDIT_JSON={...}
+_RUNTIME_AUDIT_BODY = r"""
+import csv, glob, io, json, math, os, py_compile, re, sys, zipfile
+
+WORKDIR = __WORKDIR__
+EXPLICIT_PATHS = __EXPLICIT_PATHS__
+IGNORE_DIRS = {'.git', '__pycache__', 'node_modules', '.venv', 'venv', '.pytest_cache'}
+PLACEHOLDER_RE = re.compile(r'\b(TODO|TBD|FIXME|XXX|PLACEHOLDER)\b', re.IGNORECASE)
+IMP_RE = re.compile(r'\b(kips?|psf|psi|ksi|ft|lbs?)\b', re.IGNORECASE)
+MET_RE = re.compile(r'\b(kN|MPa|kPa|Pa|kgf|mm)\b')
+CONV_RE = re.compile(r'(convert|conversion|convers[aã]o|1\s*kip\s*=|1\s*ft\s*=|4\.448|47\.88|0\.3048)', re.IGNORECASE)
+
+def _check_json_numbers(obj, path='$'):
+    if isinstance(obj, float) and (math.isnan(obj) or math.isinf(obj)):
+        return f'non-finite float at {path}'
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            err = _check_json_numbers(v, f'{path}.{k}')
+            if err:
+                return err
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj[:500]):
+            err = _check_json_numbers(v, f'{path}[{i}]')
+            if err:
+                return err
+    return None
+
+def _audit_one(p, errors, warnings, checked):
+    if not os.path.exists(p):
+        errors.append(f'MISSING: {p}')
+        return
+    if os.path.isdir(p):
+        return
+    sz = os.path.getsize(p)
+    checked.append({'path': p, 'bytes': sz})
+    if sz == 0:
+        errors.append(f'EMPTY_FILE: {p}')
+        return
+    low = p.lower()
+    if low.endswith('.zip'):
+        try:
+            with zipfile.ZipFile(p, 'r') as z:
+                bad = z.testzip()
+                if bad:
+                    errors.append(f'ZIP_CRC_ERROR: {bad} in {p}')
+                names = z.namelist()
+                if not names:
+                    errors.append(f'ZIP_EMPTY: {p}')
+                if any(n.startswith(('project/', 'input/')) for n in names):
+                    errors.append(f'RAW_INPUT_IN_ZIP: {p} contains project/ or input/')
+                for zn in names:
+                    if zn.lower().endswith('design_record.json'):
+                        try:
+                            data = json.loads(z.read(zn))
+                            nf = _check_json_numbers(data)
+                            if nf:
+                                errors.append(f'ZIP_JSON_NONFINITE: {zn} ({nf}) in {p}')
+                        except Exception as je:
+                            errors.append(f'ZIP_JSON_INVALID: {zn} ({je}) in {p}')
+        except Exception as e:
+            errors.append(f'ZIP_OPEN_ERROR: {p} ({e})')
+    elif low.endswith('.json'):
+        try:
+            with open(p, encoding='utf-8') as f:
+                data = json.load(f)
+            nf = _check_json_numbers(data)
+            if nf:
+                errors.append(f'JSON_NONFINITE: {p} ({nf})')
+        except Exception as e:
+            errors.append(f'JSON_INVALID: {p} ({e})')
+    elif low.endswith('.csv') and sz <= 2 * 1024 * 1024:
+        try:
+            with open(p, encoding='utf-8', errors='replace', newline='') as f:
+                rows = list(csv.reader(f))
+            if rows:
+                expected = len(rows[0])
+                for idx, row in enumerate(rows[1:200], start=2):
+                    if row and len(row) != expected:
+                        warnings.append(f'CSV_RAGGED_ROW: {p}:{idx} has {len(row)} cols, expected {expected}')
+                        break
+        except Exception as e:
+            warnings.append(f'CSV_READ_WARN: {p} ({e})')
+    elif low.endswith('.py'):
+        try:
+            py_compile.compile(p, doraise=True)
+        except Exception as e:
+            errors.append(f'PY_SYNTAX_ERROR: {p} ({e})')
+    elif low.endswith('.ifc'):
+        try:
+            import ifcopenshell
+            m = ifcopenshell.open(p)
+            _ = len(list(m))
+        except ImportError:
+            warnings.append(f'IFC_CHECK_SKIPPED: ifcopenshell missing for {p}')
+        except Exception as e:
+            errors.append(f'IFC_INVALID: {p} ({e})')
+    if low.endswith(('.md', '.txt', '.json', '.csv', '.py', '.yaml', '.yml')) and sz <= 2 * 1024 * 1024:
+        try:
+            raw_t = open(p, encoding='utf-8', errors='replace').read()
+            ph = sorted(set(x.upper() for x in PLACEHOLDER_RE.findall(raw_t)))
+            if ph:
+                warnings.append(f'PLACEHOLDERS: {p} contains {ph}')
+            if IMP_RE.search(raw_t) and MET_RE.search(raw_t) and not CONV_RE.search(raw_t):
+                warnings.append(f'MIXED_UNITS: {p} mixes imperial and metric without explicit conversion note')
+        except Exception as we:
+            warnings.append(f'TEXT_AUDIT_WARN: {p} ({we})')
+
+out_dirs = sorted(set(
+    d for d in (
+        glob.glob(os.path.join(WORKDIR, 'output'))
+        + glob.glob(os.path.join(WORKDIR, '*', 'output'))
+        + glob.glob(os.path.join(WORKDIR, '*', '*', 'output'))
+    )
+    if os.path.isdir(d)
+))
+
+targets = list(EXPLICIT_PATHS)
+if not targets:
+    for d in out_dirs:
+        for root, dirs, files in os.walk(d):
+            dirs[:] = [x for x in dirs if x not in IGNORE_DIRS]
+            for fn in sorted(files):
+                if fn.endswith('.pyc'):
+                    continue
+                targets.append(os.path.join(root, fn))
+                if len(targets) >= 80:
+                    break
+
+errors, warnings, checked = [], [], []
+for p in targets:
+    _audit_one(p, errors, warnings, checked)
+
+non_empty = [c for c in checked if c['bytes'] > 0]
+if not EXPLICIT_PATHS and out_dirs and not non_empty:
+    errors.append(f'NO_OUTPUT_DELIVERABLES: discovered output dirs {out_dirs} contain 0 non-empty files')
+elif not EXPLICIT_PATHS and not out_dirs and not non_empty:
+    warnings.append(f'NO_OUTPUT_DIR_FOUND: no */output/ directory under {WORKDIR}')
+
+report = {
+    'ok': len(errors) == 0,
+    'workdir': WORKDIR,
+    'discovered_output_dirs': out_dirs,
+    'checked_count': len(checked),
+    'non_empty_count': len(non_empty),
+    'errors': errors[:30],
+    'warnings': warnings[:30],
+    'files': checked[:30],
+}
+print('AURA_AUDIT_JSON=' + json.dumps(report, ensure_ascii=False))
+sys.exit(0 if report['ok'] else 1)
+"""
+
+_INDEX_BODY = r"""
+import ast, csv, json, os, re, sys
+
+WORKDIR = __WORKDIR__
+MAX_FILES = __MAX_FILES__
+IGNORE_DIRS = {'.git', '__pycache__', 'node_modules', '.venv', 'venv', '.pytest_cache'}
+CODE_REF_RE = re.compile(
+    r'\b(ASCE\s*7(?:-\d{2})?|NFPA\s*\d+|NEC\s*\d*|ASHRAE\s*\d+(?:\.\d+)?|'
+    r'IBC\s*\d*|ACI\s*318|AISC\s*\d*|ASTM\s*[A-Z]\d+|E119|IEEE\s*\d+|ANSI\s*[A-Z0-9.-]+)\b'
+)
+
+files = []
+output_dirs = []
+code_graph = {}
+templates = []
+
+for root, dirs, fnames in os.walk(WORKDIR):
+    dirs[:] = sorted(d for d in dirs if d not in IGNORE_DIRS)
+    rel_root = os.path.relpath(root, WORKDIR)
+    if os.path.basename(root) == 'output':
+        output_dirs.append(root)
+    for fn in sorted(fnames):
+        if len(files) >= MAX_FILES:
+            break
+        full = os.path.join(root, fn)
+        try:
+            sz = os.path.getsize(full)
+        except OSError:
+            continue
+        low = fn.lower()
+        info = {'path': full, 'rel': os.path.relpath(full, WORKDIR), 'bytes': sz}
+        if 'design_record' in low or 'template' in low or 'submission' in low:
+            templates.append(full)
+        if sz <= 512 * 1024:
+            if low.endswith('.json'):
+                try:
+                    data = json.load(open(full, encoding='utf-8'))
+                    if isinstance(data, dict):
+                        info['json_keys'] = list(data.keys())[:20]
+                    elif isinstance(data, list):
+                        info['json_list_len'] = len(data)
+                except Exception:
+                    info['json_error'] = True
+            elif low.endswith('.csv'):
+                try:
+                    with open(full, encoding='utf-8', errors='replace', newline='') as f:
+                        header = next(csv.reader(f), None)
+                    if header:
+                        info['csv_headers'] = [h[:40] for h in header[:20]]
+                except Exception:
+                    pass
+            elif low.endswith('.py'):
+                try:
+                    src = open(full, encoding='utf-8', errors='replace').read()
+                    tree = ast.parse(src)
+                    syms = [
+                        n.name for n in tree.body
+                        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                    ]
+                    if syms:
+                        info['py_symbols'] = syms[:20]
+                except Exception:
+                    pass
+            elif low.endswith(('.md', '.txt')):
+                try:
+                    src = open(full, encoding='utf-8', errors='replace').read()
+                    heads = [ln.strip()[:80] for ln in src.splitlines() if ln.lstrip().startswith('#')]
+                    if heads:
+                        info['headings'] = heads[:12]
+                    refs = sorted(set(CODE_REF_RE.findall(src)))
+                    if refs:
+                        info['code_refs'] = refs[:15]
+                        for r in refs:
+                            code_graph.setdefault(r, []).append(info['rel'])
+                except Exception:
+                    pass
+        files.append(info)
+
+summary = {
+    'workdir': WORKDIR,
+    'total_indexed': len(files),
+    'truncated': len(files) >= MAX_FILES,
+    'output_dirs': sorted(output_dirs),
+    'key_templates': sorted(set(templates))[:25],
+    'standards_cross_ref': {k: sorted(set(v))[:10] for k, v in sorted(code_graph.items())},
+    'files': files,
+}
+print(json.dumps(summary, indent=2, ensure_ascii=False))
+"""
+
+
+def build_runtime_audit_script(
+    workdir: str, explicit_paths: list[str] | None = None
+) -> str:
+  """Returns standalone stdlib Python code that audits deliverables."""
+  return (
+      _RUNTIME_AUDIT_BODY.replace("__WORKDIR__", json.dumps(workdir))
+      .replace("__EXPLICIT_PATHS__", json.dumps(explicit_paths or []))
+  )
+
+
+def build_runtime_audit_command(
+    workdir: str, explicit_paths: list[str] | None = None
+) -> str:
+  """Returns a bash command invoking the stdlib deliverable auditor."""
+  script = build_runtime_audit_script(workdir, explicit_paths)
+  return f"python3 - <<'PY'\n{script}\nPY"
+
+
+def build_index_workspace_script(workdir: str, max_files: int = 150) -> str:
+  """Returns standalone stdlib Python code that indexes a task workspace."""
+  return (
+      _INDEX_BODY.replace("__WORKDIR__", json.dumps(workdir))
+      .replace("__MAX_FILES__", str(max(10, min(int(max_files), 500))))
+  )
+
+
+def build_index_workspace_command(workdir: str, max_files: int = 150) -> str:
+  """Returns a bash command invoking the stdlib workspace indexer."""
+  script = build_index_workspace_script(workdir, max_files)
+  return f"python3 - <<'PY'\n{script}\nPY"
+
+
+def parse_audit_output(raw_output: str) -> dict[str, Any] | None:
+  """Extracts the `AURA_AUDIT_JSON=...` payload from container exec output."""
+  m = re.search(r"AURA_AUDIT_JSON=(\{.*\})", raw_output or "")
+  if not m:
+    return None
+  try:
+    data = json.loads(m.group(1))
+    return data if isinstance(data, dict) else None
+  except ValueError:
+    return None
+
+
+def format_audit_repair_prompt(report: dict[str, Any]) -> str:
+  """Builds a concise, high-signal repair prompt from a failed audit report."""
+  errors = report.get("errors") or []
+  warnings = report.get("warnings") or []
+  out_dirs = report.get("discovered_output_dirs") or []
+  err_lines = "\n".join(f"- {e}" for e in errors[:12])
+  warn_lines = "\n".join(f"- {w}" for w in warnings[:8])
+  parts = [
+      "AUTOMATED RUNTIME AUDIT FAILED. Before finishing, you MUST fix every hard"
+      " error below in the task container and re-verify with"
+      " `audit_deliverables`.",
+  ]
+  if out_dirs:
+    parts.append(f"Discovered output directories: {out_dirs}")
+  if err_lines:
+    parts.append(f"Hard errors (MUST FIX):\n{err_lines}")
+  if warn_lines:
+    parts.append(f"Warnings (review & fix if real):\n{warn_lines}")
+  parts.append(
+      "After fixing, confirm all required deliverable files are non-zero,"
+      " schema-valid, unit-consistent, and summarize the verified results."
+  )
+  return "\n\n".join(parts)

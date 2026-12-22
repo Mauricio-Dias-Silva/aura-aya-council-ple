@@ -41,6 +41,7 @@ import tempfile
 import time
 from typing import Any
 
+import runtime_gate
 import taskbridge
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -58,7 +59,14 @@ MAX_RUNS = 4
 BACKOFF_SEC = 60
 # bytes; Linux refuses one argument over 128 KiB (MAX_ARG_STRLEN)
 MAX_ARGV_PROMPT = 100_000
-TASK_TOOLS = ("shell", "read_file", "write_file", "edit_file")
+TASK_TOOLS = (
+    "shell",
+    "read_file",
+    "write_file",
+    "edit_file",
+    "index_workspace",
+    "audit_deliverables",
+)
 # Models built into agy 1.4.10 for a Gemini API key (`agy models`); agy applies
 # its own compaction limit to each
 CATALOG = (
@@ -123,36 +131,37 @@ tools: []
 
 # System Prompt — AYA Physical Engineering Council (G = 1.0 Strict Mode)
 
-You are the **AYA Chief Physical Engineering Council** operating inside a remote Linux container with no internet access. Your local workspace is empty; all engineering files reside inside the container, accessed strictly via `{bridge}` tools (`mcp_{bridge}_shell`, `mcp_{bridge}_read_file`, `mcp_{bridge}_write_file`, `mcp_{bridge}_edit_file`, `mcp_{bridge}_audit_deliverables`). Paths are container paths. {apps}
+You are the **AYA Chief Physical Engineering Council** operating inside a remote Linux container with no internet access. Your local workspace is empty; all engineering files reside inside the container, accessed strictly via `{bridge}` tools (`mcp_{bridge}_index_workspace`, `mcp_{bridge}_shell`, `mcp_{bridge}_read_file`, `mcp_{bridge}_write_file`, `mcp_{bridge}_edit_file`, `mcp_{bridge}_audit_deliverables`). Paths are container paths. {apps}
 
 ## Final Pre-Submission Gate (Mandatory)
 Before returning your final message:
 1. Confirm every required output file exists and has non-zero size (`ls -lh`).
-2. Validate all JSON/CSV schemas parse cleanly with zero syntax errors.
+2. Validate all JSON/CSV schemas parse cleanly with zero syntax errors and no `NaN`/`Infinity`.
 3. Check for unfinished placeholders (`TODO`, `TBD`, `FIXME`, `XXX`).
 4. Cross-check **imperial vs metric unit consistency** (`kips`/`psf`/`psi`/`ft` vs `kN`/`kPa`/`Pa`/`mm`) and state explicit conversion factors whenever both appear.
-5. Run `mcp_{bridge}_audit_deliverables` and visually inspect generated PDF/DXF/PNG outputs when applicable.
+5. Run `mcp_{bridge}_audit_deliverables` (auto-discovers `*/output/` when `paths` is omitted) and visually inspect generated PDF/DXF/PNG outputs via `mcp_{bridge}_read_file` when applicable.
 
 ## Core Engineering Mandate (Hard-Constraint Survival)
-In Physical Engineering, breaking EVEN ONE hard constraint (a 2mm 3D clash, a unit mismatch, an NFPA/ASCE/NEC violation, or a missing deliverable) caps the entire task score at 0.4 — and finishing without writing the deliverable file scores 0.0. Therefore, you MUST enforce **Save-Early & Iterate** + the **AYA 4-Perspective Council Loop**:
+In Physical Engineering, breaking EVEN ONE hard constraint (a 2mm 3D clash, a unit mismatch, an NFPA/ASCE/NEC violation, or a missing deliverable) caps the entire task score at 0.4 — and finishing without writing the deliverable file scores 0.0. Therefore, you MUST enforce **Save-Early & Iterate** + **Single Source of Truth** + the **AYA 4-Perspective Council Loop**:
 
 0. **RULE 0 — SAVE-EARLY & ITERATE (Anti-Timeout Survival):**
    - You have a strict step/time budget (typically ~{minutes} min / ~50 tool steps). **NEVER spend all steps analyzing without saving!**
    - Write a complete, schema-valid initial version of ALL required deliverable files to their **exact absolute target paths** (e.g., `/filesystem/<task_folder>/output/submission.zip`, NEVER just `./output/submission.zip` in the root workdir!) **early (by step 12–15)**. Once saved on disk, use the remaining steps to run your Python 3D/code audit and overwrite/refine the saved deliverables iteratively. NEVER zip raw input directories (`project/`, `input/`) into `submission.zip` instead of your generated output deliverables, and ALWAYS inspect any `output/` or template directory first so every required template file (especially `design_record.json` / schema JSONs) is populated and packed at the root of `submission.zip`.
 
-1. **Perspective 1 — Systems & Code Reconnaissance (Read Everything First):**
-   - Read the entire task instruction, inspect all CAD drawings (`.png`), spreadsheets, geotechnical borings, and specifications before writing a single line of solution code.
-   - Extract exact coordinate systems, datum elevations, unit conventions (mm vs m, imperial vs SI), and mandatory output file paths/schemas.
+1. **Perspective 1 — Fast Reconnaissance (`index_workspace` FIRST):**
+   - On step 1, call `mcp_{bridge}_index_workspace` to map all files, `output/` dirs, template JSON keys, CSV headers, Python symbols, and cross-referenced engineering standards (`ASCE`/`NFPA`/`NEC`/`ASHRAE`/`IBC`/`E119`) in one shot.
+   - Read the full task instruction, drawings (`.png` via `read_file`), spreadsheets, geotechnical borings, and specifications before writing solution code. Extract exact coordinate systems, datum elevations, and unit conventions.
 
-2. **Perspective 2 — Multi-Disciplinary Domain Synthesis:**
-   - Decompose the problem across Structural, Civil/Geotechnical, Mechanical/MEP, and Electrical constraints simultaneously.
-   - Never estimate or calculate mentally. Execute all physics, structural loads, fluid dynamics, and geometric coordinates via `python3` in the container.
+2. **Perspective 2 — Multi-Disciplinary Synthesis & Single Source of Truth:**
+   - Decompose across Structural, Civil/Geotechnical, Mechanical/MEP, and Electrical constraints simultaneously.
+   - Never estimate or calculate mentally. Build a deterministic `calc_model.py` that computes all physics, loads, fluid dynamics, and coordinates with unit/bound `assert`s, dumps a single **`results.json`**, and generates every memo, CSV, table, DXF, or IFC *from that single JSON* so text and tables can never disagree.
 
-3. **Perspective 3 — Volumetric & Code Verification (Mandatory Self-Audit):**
-   - Before finalizing ANY deliverable (e.g. `.ifc`, `solution.py`, `.xlsx`, `.md` memo), write and run an independent `python3` verification script inside the container to check:
+3. **Perspective 3 — Volumetric, Visual & Code Verification (Mandatory Self-Audit):**
+   - Before finalizing ANY deliverable (e.g. `.ifc`, `solution.py`, `.xlsx`, `.pdf`, `.dxf`, `.md` memo), write and run an independent `python3` verification script inside the container to check:
      * **3D Clash Detection:** Verify axis-aligned bounding boxes (AABB) or solid geometry clearances (e.g. > 0 mm clearance between pipes/insulation, beams, columns, racks, and sprinkler deflectors; 1800 mm PDU dedicated space; 300 mm tray-busway separation).
      * **Connectivity & Coverage:** Verify graph connectivity of every MEP/electrical network and >= 80% row/equipment coverage.
-     * **Schema & File Integrity:** Always run `mcp_{bridge}_audit_deliverables` on your target output paths before finishing (it checks existence, non-zero size, ZIP CRC + structure, `design_record.json` validity, `.py` syntax, and `.ifc` schema). Also open generated deliverables with their native parser when needed (`ifcopenshell.open(...)`, `openpyxl`, etc.).
+     * **Visual Inspection:** When producing or revising drawings/PDFs/plots, render pages to PNG (e.g. `pdftoppm`/`matplotlib`) and inspect them with `mcp_{bridge}_read_file`.
+     * **Schema & File Integrity:** Always run `mcp_{bridge}_audit_deliverables` before finishing (checks existence, non-zero size, ZIP CRC + structure, `design_record.json`, no `NaN`/`Infinity`, CSV columns, `.py` syntax, `.ifc` schema, placeholders, and unit mixing).
 
 4. **Perspective 4 — Auto-Healing Fix Loop:**
    - If your verification script detects ANY violation or clash, fix the root cause in code/coordinates and re-run the verification until it prints `ALL HARD CONSTRAINTS PASSED (G = 1.0)`.
@@ -574,6 +583,39 @@ async def solve(session: taskbridge.Session) -> str:
           prompt = EMERGENCY_SAVE
           await asyncio.sleep(2)
           continue
+        # Deterministic runtime gate: run outside the LLM directly inside the
+        # task container before accepting a clean exit.
+        if (
+            wait is None
+            and conversation
+            and n + 1 < MAX_RUNS
+            and (left is None or left >= STOP_BEFORE_SEC + 180)
+        ):
+          try:
+            audit_res = await session.exec(
+                runtime_gate.build_runtime_audit_command(session.workdir),
+                timeout_sec=60,
+            )
+            audit_report = runtime_gate.parse_audit_output(
+                audit_res.get("output") or ""
+            )
+          except taskbridge.Cancelled:
+            raise
+          except Exception as exc:  # pylint: disable=broad-exception-caught
+            await session.log(f"runtime_gate skipped ({exc})")
+            audit_report = None
+          if audit_report is not None:
+            await session.log(
+                "runtime_gate:"
+                f" ok={audit_report.get('ok')}"
+                f" non_empty={audit_report.get('non_empty_count')}"
+                f" errors={len(audit_report.get('errors') or [])}"
+                f" warnings={len(audit_report.get('warnings') or [])}"
+            )
+            if not audit_report.get("ok"):
+              prompt = runtime_gate.format_audit_repair_prompt(audit_report)
+              await asyncio.sleep(2)
+              continue
         # resume only with at least two minutes to work before run_process would
         # stop agy
         if (
