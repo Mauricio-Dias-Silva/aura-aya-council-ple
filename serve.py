@@ -79,6 +79,14 @@ CONTEXT_WINDOW = int(os.environ.get("AGY_CONTEXT_WINDOW") or 1_048_576)
 RESUME = (
     "Your previous run was interrupted. Continue the task where you left off."
 )
+EMERGENCY_SAVE = (
+    "EMERGENCY SAVE-EARLY MANDATE: Your previous turn ended without a complete "
+    "final summary or deliverables. Immediately check the required output paths, "
+    "write valid deliverable files to disk using shell/write_file, run "
+    "audit_deliverables AND run the unit/placeholder/JSON check via shell "
+    "(`python3 -c \"import json,re,pathlib; ...\"` or verify_engineering.py if present), "
+    "verify calculations/units, and conclude with a concise final summary."
+)
 # How agy (a Go binary) reports a connection it lost or could not make, and the
 # gateway's 500 for a stream its upstream ended early
 TRANSPORT = re.compile(
@@ -116,6 +124,14 @@ tools: []
 # System Prompt — AYA Physical Engineering Council (G = 1.0 Strict Mode)
 
 You are the **AYA Chief Physical Engineering Council** operating inside a remote Linux container with no internet access. Your local workspace is empty; all engineering files reside inside the container, accessed strictly via `{bridge}` tools (`mcp_{bridge}_shell`, `mcp_{bridge}_read_file`, `mcp_{bridge}_write_file`, `mcp_{bridge}_edit_file`, `mcp_{bridge}_audit_deliverables`). Paths are container paths. {apps}
+
+## Final Pre-Submission Gate (Mandatory)
+Before returning your final message:
+1. Confirm every required output file exists and has non-zero size (`ls -lh`).
+2. Validate all JSON/CSV schemas parse cleanly with zero syntax errors.
+3. Check for unfinished placeholders (`TODO`, `TBD`, `FIXME`, `XXX`).
+4. Cross-check **imperial vs metric unit consistency** (`kips`/`psf`/`psi`/`ft` vs `kN`/`kPa`/`Pa`/`mm`) and state explicit conversion factors whenever both appear.
+5. Run `mcp_{bridge}_audit_deliverables` and visually inspect generated PDF/DXF/PNG outputs when applicable.
 
 ## Core Engineering Mandate (Hard-Constraint Survival)
 In Physical Engineering, breaking EVEN ONE hard constraint (a 2mm 3D clash, a unit mismatch, an NFPA/ASCE/NEC violation, or a missing deliverable) caps the entire task score at 0.4 — and finishing without writing the deliverable file scores 0.0. Therefore, you MUST enforce **Save-Early & Iterate** + the **AYA 4-Perspective Council Loop**:
@@ -541,6 +557,23 @@ async def solve(session: taskbridge.Session) -> str:
         conversation = runs[-1]["conversation"] or conversation
         wait = resume_wait(runs[-1], watch.stalled, n)
         left = session.time_left()
+        empty_answer = len((session.final_message or "").strip()) < 120
+        # Guardrail anti-72-bytes: se encerrou sem resposta/entregável válido e
+        # ainda há tempo/tentativa, força retomada de emergência para salvar em disco!
+        emergency_retry = (
+            wait is None
+            and empty_answer
+            and conversation
+            and n + 1 < MAX_RUNS
+            and (left is None or left >= STOP_BEFORE_SEC + 180)
+        )
+        if emergency_retry:
+          await session.log(
+              "agy ended with empty/short final_message; triggering EMERGENCY_SAVE retry"
+          )
+          prompt = EMERGENCY_SAVE
+          await asyncio.sleep(2)
+          continue
         # resume only with at least two minutes to work before run_process would
         # stop agy
         if (

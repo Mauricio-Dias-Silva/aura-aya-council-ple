@@ -415,7 +415,11 @@ def audit_deliverables(paths: list[str]) -> list[dict[str, Any]]:
   """
   resolved = [resolve(p) for p in paths]
   script = f"""
-import glob, json, os, py_compile, sys, zipfile
+import glob, json, os, py_compile, re, sys, zipfile
+_PH_RE = re.compile(r'\\b(TODO|TBD|FIXME|XXX|PLACEHOLDER)\\b', re.IGNORECASE)
+_IMP_RE = re.compile(r'\\b(kips?|psf|psi|ksi|ft|lbs?)\\b', re.IGNORECASE)
+_MET_RE = re.compile(r'\\b(kN|MPa|kPa|Pa|kgf|mm)\\b')
+_CONV_RE = re.compile(r'(convert|conversion|convers[aã]o|1\\s*kip\\s*=|1\\s*ft\\s*=|4\\.448|47\\.88|0\\.3048)', re.IGNORECASE)
 paths = {json.dumps(resolved)}
 workdir = {json.dumps(WORKDIR)}
 out_dirs = sorted(set(glob.glob(os.path.join(workdir, '*', 'output')) + glob.glob(os.path.join(workdir, 'output'))))
@@ -479,6 +483,16 @@ for p in paths:
         except Exception as e:
             print(f'ERROR IFC: {{p}}: {{e}}')
             errors += 1
+    if low.endswith(('.md', '.txt', '.json', '.csv', '.py', '.yaml', '.yml')) and sz <= 2 * 1024 * 1024:
+        try:
+            raw_t = open(p, encoding='utf-8', errors='replace').read()
+            ph = sorted(set(x.upper() for x in _PH_RE.findall(raw_t)))
+            if ph:
+                print(f'WARN PLACEHOLDERS: {{p}} contains {{ph}}')
+            if _IMP_RE.search(raw_t) and _MET_RE.search(raw_t) and not _CONV_RE.search(raw_t):
+                print(f'WARN MIXED_UNITS: {{p}} mixes imperial and metric units without explicit conversion factor')
+        except Exception as we:
+            print(f'NOTE TEXT_AUDIT: {{p}}: {{we}}')
 sys.exit(1 if errors else 0)
 """
   r = relay("exec", command=f"python3 - <<'PY'\n{script}\nPY")
