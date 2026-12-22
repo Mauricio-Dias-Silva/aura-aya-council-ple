@@ -152,6 +152,47 @@ class TestRuntimeGate(unittest.TestCase):
       report = runtime_gate.parse_audit_output(proc.stdout)
       self.assertTrue(any("CSV_RAGGED_ROW" in w for w in report["warnings"]))
 
+  def test_xlsx_pdf_dxf_png_and_template_diff(self) -> None:
+    with tempfile.TemporaryDirectory() as td:
+      root = pathlib.Path(td)
+      # Reference template outside output/
+      (root / "project").mkdir(parents=True)
+      (root / "project" / "design_record.json").write_text(
+          json.dumps({"project_id": "", "governing_shear": 0, "units": ""}),
+          encoding="utf-8",
+      )
+      out = root / "task_x" / "output"
+      out.mkdir(parents=True)
+      # 1. Missing template key
+      (out / "design_record.json").write_text(
+          json.dumps({"project_id": "T1", "units": "SI"}), encoding="utf-8"
+      )
+      # 2. XLSX with #REF! formula error
+      xlsx_bad = out / "calc.xlsx"
+      with zipfile.ZipFile(xlsx_bad, "w") as z:
+        z.writestr("[Content_Types].xml", "<Types/>")
+        z.writestr("xl/workbook.xml", "<workbook/>")
+        z.writestr("xl/worksheets/sheet1.xml", "<c><v>#REF!</v></c>")
+      # 3. Truncated PDF (missing %%EOF)
+      (out / "memo.pdf").write_bytes(b"%PDF-1.7\n1 0 obj\n<<>>\nendobj\n")
+      # 4. Unbalanced DXF
+      (out / "plan.dxf").write_text("0\nSECTION\n2\nHEADER\n", encoding="utf-8")
+      # 5. Tiny 8x8 PNG header
+      tiny_png = b"\x89PNG\r\n\x1a\n" + (13).to_bytes(4, "big") + b"IHDR" + (8).to_bytes(4, "big") + (8).to_bytes(4, "big")
+      (out / "thumb.png").write_bytes(tiny_png)
+
+      proc = _run_embedded_python(runtime_gate.build_runtime_audit_script(td))
+      self.assertEqual(proc.returncode, 1)
+      report = runtime_gate.parse_audit_output(proc.stdout)
+      errs = "\n".join(report["errors"])
+      warns = "\n".join(report["warnings"])
+      self.assertIn("MISSING_TEMPLATE_KEYS", errs)
+      self.assertIn("XLSX_FORMULA_ERRORS", errs)
+      self.assertIn("PDF_TRUNCATED", errs)
+      self.assertIn("DXF_UNBALANCED_SECTIONS", errs)
+      self.assertIn("DXF_MISSING_EOF", errs)
+      self.assertIn("PNG_TINY_DIMENSIONS", warns)
+
 
 class TestWorkspaceIndexer(unittest.TestCase):
   def test_indexes_templates_symbols_headers_and_standards(self) -> None:

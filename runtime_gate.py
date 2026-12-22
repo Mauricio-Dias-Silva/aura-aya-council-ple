@@ -125,6 +125,63 @@ def _audit_one(p, errors, warnings, checked):
             warnings.append(f'IFC_CHECK_SKIPPED: ifcopenshell missing for {p}')
         except Exception as e:
             errors.append(f'IFC_INVALID: {p} ({e})')
+    elif low.endswith('.xlsx'):
+        try:
+            with zipfile.ZipFile(p, 'r') as z:
+                bad = z.testzip()
+                if bad:
+                    errors.append(f'XLSX_CRC_ERROR: {bad} in {p}')
+                names = set(z.namelist())
+                if '[Content_Types].xml' not in names or 'xl/workbook.xml' not in names:
+                    errors.append(f'XLSX_INVALID_STRUCTURE: {p}')
+                else:
+                    ferr_re = re.compile(r'#(REF!|DIV/0!|VALUE!|NAME\?|N/A|NUM!)')
+                    for zn in sorted(names):
+                        if zn.startswith('xl/worksheets/') and zn.endswith('.xml'):
+                            xml_txt = z.read(zn).decode('utf-8', errors='ignore')
+                            hits = sorted(set(ferr_re.findall(xml_txt)))
+                            if hits:
+                                errors.append(f'XLSX_FORMULA_ERRORS: {p} ({zn}) has {hits}')
+        except Exception as e:
+            errors.append(f'XLSX_OPEN_ERROR: {p} ({e})')
+    elif low.endswith('.pdf'):
+        try:
+            with open(p, 'rb') as f:
+                head = f.read(16)
+                tail_pos = max(0, sz - 2048)
+                f.seek(tail_pos)
+                tail = f.read(2048)
+            if not head.startswith(b'%PDF-'):
+                errors.append(f'PDF_BAD_HEADER: {p}')
+            if b'%%EOF' not in tail:
+                errors.append(f'PDF_TRUNCATED: missing %%EOF in {p}')
+        except Exception as e:
+            errors.append(f'PDF_CHECK_ERROR: {p} ({e})')
+    elif low.endswith('.dxf') and sz <= 10 * 1024 * 1024:
+        try:
+            raw_dxf = open(p, encoding='utf-8', errors='replace').read()
+            lines = [ln.strip() for ln in raw_dxf.splitlines()]
+            sec_cnt = sum(1 for ln in lines if ln == 'SECTION')
+            end_cnt = sum(1 for ln in lines if ln == 'ENDSEC')
+            if sec_cnt == 0 or sec_cnt != end_cnt:
+                errors.append(f'DXF_UNBALANCED_SECTIONS: {p} (SECTION={sec_cnt}, ENDSEC={end_cnt})')
+            if 'EOF' not in lines[-10:]:
+                errors.append(f'DXF_MISSING_EOF: {p}')
+        except Exception as e:
+            errors.append(f'DXF_CHECK_ERROR: {p} ({e})')
+    elif low.endswith('.png'):
+        try:
+            with open(p, 'rb') as f:
+                hdr = f.read(24)
+            if not hdr.startswith(b'\x89PNG\r\n\x1a\n') or len(hdr) < 24:
+                errors.append(f'PNG_BAD_HEADER: {p}')
+            else:
+                w = int.from_bytes(hdr[16:20], 'big')
+                h = int.from_bytes(hdr[20:24], 'big')
+                if w < 16 or h < 16:
+                    warnings.append(f'PNG_TINY_DIMENSIONS: {p} is {w}x{h}px')
+        except Exception as e:
+            warnings.append(f'PNG_CHECK_WARN: {p} ({e})')
     if low.endswith(('.md', '.txt', '.json', '.csv', '.py', '.yaml', '.yml')) and sz <= 2 * 1024 * 1024:
         try:
             raw_t = open(p, encoding='utf-8', errors='replace').read()
@@ -160,6 +217,44 @@ if not targets:
 errors, warnings, checked = [], [], []
 for p in targets:
     _audit_one(p, errors, warnings, checked)
+
+# Template schema diff: if a reference design_record.json exists outside output/,
+# verify any produced design_record.json (standalone or inside ZIP) keeps all keys.
+ref_keys = set()
+for root, dirs, fnames in os.walk(WORKDIR):
+    dirs[:] = [x for x in dirs if x not in IGNORE_DIRS and x != 'output']
+    for fn in fnames:
+        if fn.lower() == 'design_record.json':
+            try:
+                rd = json.load(open(os.path.join(root, fn), encoding='utf-8'))
+                if isinstance(rd, dict):
+                    ref_keys.update(rd.keys())
+            except Exception:
+                pass
+if ref_keys:
+    for p in targets:
+        pl = p.lower()
+        if pl.endswith('design_record.json') and os.path.isfile(p):
+            try:
+                dd = json.load(open(p, encoding='utf-8'))
+                if isinstance(dd, dict):
+                    miss = sorted(ref_keys - set(dd.keys()))
+                    if miss:
+                        errors.append(f'MISSING_TEMPLATE_KEYS: {p} missing {miss[:15]}')
+            except Exception:
+                pass
+        elif pl.endswith('.zip') and os.path.isfile(p):
+            try:
+                with zipfile.ZipFile(p, 'r') as z:
+                    for zn in z.namelist():
+                        if zn.lower().endswith('design_record.json'):
+                            dd = json.loads(z.read(zn))
+                            if isinstance(dd, dict):
+                                miss = sorted(ref_keys - set(dd.keys()))
+                                if miss:
+                                    errors.append(f'MISSING_TEMPLATE_KEYS: {p}:{zn} missing {miss[:15]}')
+            except Exception:
+                pass
 
 non_empty = [c for c in checked if c['bytes'] > 0]
 if not EXPLICIT_PATHS and out_dirs and not non_empty:
