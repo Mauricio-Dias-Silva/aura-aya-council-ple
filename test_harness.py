@@ -34,6 +34,7 @@ os.environ.setdefault("TASK_WORKDIR", "/")
 import runtime_gate
 import serve
 import task_mcp
+import verify_domain
 import verify_engineering
 
 
@@ -52,6 +53,7 @@ class TestSchemaAndWiring(unittest.TestCase):
         "serve.py",
         "task_mcp.py",
         "runtime_gate.py",
+        "verify_domain.py",
         "verify_engineering.py",
         "taskbridge.py",
     ):
@@ -66,6 +68,7 @@ class TestSchemaAndWiring(unittest.TestCase):
     self.assertEqual(mcp_names, handler_names)
     self.assertEqual(mcp_names, serve_names)
     self.assertIn("index_workspace", serve_names)
+    self.assertIn("verify_domain", serve_names)
     self.assertIn("audit_deliverables", serve_names)
 
   def test_agent_prompt_formats_cleanly(self) -> None:
@@ -76,9 +79,17 @@ class TestSchemaAndWiring(unittest.TestCase):
         bridge="task",
     )
     self.assertIn("mcp_task_index_workspace", rendered)
+    self.assertIn("mcp_task_verify_domain", rendered)
     self.assertIn("mcp_task_audit_deliverables", rendered)
     self.assertIn("calc_model.py", rendered)
     self.assertIn("results.json", rendered)
+
+  def test_adaptive_time_budget_phases(self) -> None:
+    self.assertEqual(serve.build_resume_prompt(None, None)[0], "CONTINUE")
+    self.assertEqual(serve.build_resume_prompt(0.30, 1400)[0], "CONTINUE")
+    self.assertEqual(serve.build_resume_prompt(0.60, 800)[0], "SAVE_V1")
+    self.assertEqual(serve.build_resume_prompt(0.80, 400)[0], "LOCK_AND_AUDIT")
+    self.assertEqual(serve.build_resume_prompt(0.92, 160)[0], "EMERGENCY_CLOSE")
 
 
 class TestRuntimeGate(unittest.TestCase):
@@ -190,6 +201,66 @@ class TestVerifyEngineering(unittest.TestCase):
       res_bad = verify_engineering.audit_directory(str(root))
       self.assertFalse(res_bad["ok"])
       self.assertGreaterEqual(res_bad["warnings_count"], 3)
+
+
+class TestVerifyDomain(unittest.TestCase):
+  def test_unit_conversion_exact(self) -> None:
+    val, unit, _ = verify_domain.convert_unit(10.0, "kips")
+    self.assertEqual(unit, "kN")
+    self.assertAlmostEqual(val, 44.482216, places=4)
+
+  def test_asce7_governing_combo(self) -> None:
+    res = verify_domain.asce7_lrfd_combos(dead=100, live=80, wind=120, seismic=50)
+    self.assertEqual(res["governing"], "LC4_1.2D+1.0W+L+0.5(Lr/S/R)")
+    self.assertAlmostEqual(res["governing_value"], 320.0, places=3)
+
+  def test_aabb_clash_and_clearance(self) -> None:
+    boxes = [
+        {"id": "pipe_a", "min": [0, 0, 0], "max": [100, 100, 100]},
+        {"id": "beam_b", "min": [90, 0, 0], "max": [200, 100, 100]},
+        {"id": "rack_c", "min": [300, 0, 0], "max": [400, 100, 100]},
+    ]
+    res = verify_domain.check_aabb_clearances(boxes, min_clearance=150)
+    self.assertFalse(res["ok"])
+    self.assertEqual(res["clash_count"], 1)
+    self.assertEqual(res["clearance_violation_count"], 1)
+
+  def test_graph_connectivity_and_dcr(self) -> None:
+    g_ok = verify_domain.check_graph_connectivity(
+        ["A", "B", "C"], [("A", "B"), ("B", "C")], source="A", required_nodes=["C"]
+    )
+    self.assertTrue(g_ok["ok"])
+    g_bad = verify_domain.check_graph_connectivity(
+        ["A", "B", "C"], [("A", "B")], source="A", required_nodes=["C"]
+    )
+    self.assertFalse(g_bad["ok"])
+    self.assertEqual(g_bad["missing_required"], ["C"])
+
+    dcr_bad = verify_domain.check_dcr_items([
+        {"id": "B1", "demand": 90, "capacity": 100},
+        {"id": "C1", "demand": 115, "capacity": 100},
+    ])
+    self.assertFalse(dcr_bad["ok"])
+    self.assertEqual(dcr_bad["failures"][0]["id"], "C1")
+
+  def test_embedded_domain_command_runs(self) -> None:
+    cmd = verify_domain.build_domain_check_command({
+        "boxes": [
+            {"id": "p1", "min": [0, 0, 0], "max": [50, 50, 50]},
+            {"id": "p2", "min": [200, 0, 0], "max": [250, 50, 50]},
+        ],
+        "min_clearance": 100,
+        "dcr_items": [{"id": "B1", "demand": 80, "capacity": 100}],
+        "graph": {"nodes": ["S", "L1"], "edges": [["S", "L1"]], "source": "S"},
+        "asce7": {"dead": 50, "live": 40},
+    })
+    # Extract python code inside heredoc for cross-platform local test.
+    body = cmd.split("<<'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
+    proc = _run_embedded_python(body)
+    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+    data = json.loads(proc.stdout)
+    self.assertTrue(data["ok"])
+    self.assertEqual(data["asce7"]["governing"], "LC2")
 
 
 if __name__ == "__main__":

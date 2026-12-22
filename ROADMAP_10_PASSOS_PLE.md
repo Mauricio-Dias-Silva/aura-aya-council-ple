@@ -2,7 +2,7 @@
 
 Este documento separa com honestidade técnica o que já foi **implementado e testado** no repositório (Passos 1–6) e o que depende de **execução real no avaliador/API oficial** (Passos 7–10).
 
-## Já Implementado e Testado Localmente (Passos 1–6)
+## Já Implementado e Testado Localmente (Passos 1–6 + 8–9)
 
 1. **Correção do bug crítico `TASK_TOOLS` (`serve.py`)**
    - Antes, `audit_deliverables` existia no `task_mcp.py`, mas **não** estava em `TASK_TOOLS` (não carregava como `eager: True`). Agora todas as 6 ferramentas (`shell`, `read_file`, `write_file`, `edit_file`, `index_workspace`, `audit_deliverables`) carregam no passo 1.
@@ -30,12 +30,12 @@ Este documento separa com honestidade técnica o que já foi **implementado e te
      - `google-cloud/gemini-4-argon` (`AGY_EFFORT: "high"`)
      - `google-cloud/claude-opus-5-5`
    - Decidir o modelo final com métrica real de reward, não no chute.
-8. **Pacote de verificadores de domínio automáticos (`verify_domain/`)**
-   - Plugins stdlib opcionais acionados por extensão dentro do container:
-     - Estrutural: checagem de equilíbrio de forças, combinações ASCE 7 e limites de flecha/cisalhamento.
-     - MEP/BIM: folgas AABB em `.ifc` (`ifcopenshell`), conectividade de grafo e cobertura de racks.
-     - Revisão de prancha/PDF: diff visual entre revisão anterior e nova (contagem de páginas, dimensões e texto extraído).
-9. **Orçamento adaptativo de tempo/passos com telemetria por fase**
-   - Medir `elapsed / agent_timeout_sec` a cada resumo de rodada e ajustar a instrução de retomada em faixas (55% = salvar rascunho v1; 75% = travar escopo e auditar; 88% = fechar entregáveis).
+8. **Verificadores de domínio determinísticos (`verify_domain.py` + tool MCP `verify_domain`) — IMPLEMENTADO!**
+   - Checagem 3D AABB de clash/folga mínima (`boxes`, `min_clearance`).
+   - Checagem estrutural de DCR (`demand / capacity <= 1.0`) e combinações LRFD **ASCE 7-22**.
+   - Checagem de conectividade/cobertura de grafo MEP/elétrico (`nodes`, `edges`, `source`, `required_nodes`).
+   - Tabela exata de conversões imperial ↔ SI (NIST SP 811).
+9. **Orçamento adaptativo de tempo/passos (`serve.build_resume_prompt`) — IMPLEMENTADO!**
+   - Escala automaticamente as instruções de retomada conforme o tempo decorrido (`<55%` CONTINUE / `55–74%` SAVE-V1 / `75–87%` LOCK & AUDIT / `>=88%` EMERGENCY CLOSE) com log da fase.
 10. **Gate final de submissão no Kaggle (`kit check` + reprodutibilidade + Writeup)**
     - Rodar `uv run python -m kit check .`, validar que nenhum segredo/arquivo temporário está rastreado no git, anexar resultados reais do Passo 7 em `WRITEUP_COMPETICAO_AURA_AYA.md` e travar tag de submissão.

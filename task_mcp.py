@@ -35,6 +35,7 @@ import urllib.request
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import runtime_gate  # pylint: disable=g-import-not-at-top,g-bad-import-order
 import taskbridge  # pylint: disable=g-import-not-at-top,g-bad-import-order
+import verify_domain  # pylint: disable=g-import-not-at-top,g-bad-import-order
 
 RELAY = os.environ["TASK_RELAY_URL"]
 WORKDIR = os.environ.get("TASK_WORKDIR", "/")
@@ -154,6 +155,28 @@ TOOLS = [
                 },
             },
             [],
+        ),
+    },
+    {
+        "name": "verify_domain",
+        "description": (
+            "Run deterministic physical-engineering checks inside the Linux"
+            " container: 3D AABB clashes/clearances (`boxes`, `min_clearance`),"
+            " structural DCR demand/capacity <= 1.0 (`dcr_items`, `max_dcr`),"
+            " MEP/electrical graph connectivity (`graph`: nodes/edges/source/"
+            "required_nodes), and ASCE 7-22 LRFD load combinations (`asce7`)."
+        ),
+        "inputSchema": _schema(
+            {
+                "spec": {
+                    "type": "object",
+                    "description": (
+                        "JSON spec with any subset of keys: boxes,"
+                        " min_clearance, dcr_items, max_dcr, graph, asce7."
+                    ),
+                },
+            },
+            ["spec"],
         ),
     },
     {
@@ -473,12 +496,24 @@ def audit_deliverables(paths: list[str] | None = None) -> list[dict[str, Any]]:
   return text(clip(f"audit_exit={code}\n{out}" if out else f"audit_exit={code}"))
 
 
+def verify_domain_tool(spec: dict[str, Any]) -> list[dict[str, Any]]:
+  """Runs deterministic domain-level engineering checks inside the container."""
+  if not isinstance(spec, dict):
+    raise ValueError("spec must be a JSON object")
+  cmd = verify_domain.build_domain_check_command(spec)
+  r = relay("exec", command=cmd, timeout_sec=60)
+  out = (r.get("output") or "").rstrip()
+  code = r.get("exit_code", 0)
+  return text(clip(f"domain_exit={code}\n{out}" if out else f"domain_exit={code}"))
+
+
 HANDLERS = {
     "shell": shell,
     "read_file": read_file,
     "write_file": write_file,
     "edit_file": edit_file,
     "index_workspace": index_workspace,
+    "verify_domain": verify_domain_tool,
     "audit_deliverables": audit_deliverables,
 }
 _out = threading.Lock()

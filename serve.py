@@ -65,6 +65,7 @@ TASK_TOOLS = (
     "write_file",
     "edit_file",
     "index_workspace",
+    "verify_domain",
     "audit_deliverables",
 )
 # Models built into agy 1.4.10 for a Gemini API key (`agy models`); agy applies
@@ -123,6 +124,39 @@ SETTINGS = {
     "notifications": False,
 }
 
+def build_resume_prompt(
+    elapsed_frac: float | None, left_sec: float | None
+) -> tuple[str, str]:
+  """Returns `(phase_name, prompt)` escalated by remaining time budget."""
+  if elapsed_frac is None:
+    return "CONTINUE", RESUME
+  left_min = max(0, int((left_sec or 0) // 60))
+  pct = int(min(100, max(0, round(elapsed_frac * 100))))
+  if elapsed_frac >= 0.88:
+    return (
+        "EMERGENCY_CLOSE",
+        f"TIME BUDGET ALERT ({pct}% elapsed, ~{left_min} min left). "
+        "STOP new exploration immediately. Verify all required deliverables exist "
+        "and are non-zero, run `audit_deliverables`, fix only critical hard errors, "
+        "and output a concise final verified summary.",
+    )
+  if elapsed_frac >= 0.75:
+    return (
+        "LOCK_AND_AUDIT",
+        f"PHASE: LOCK & AUDIT ({pct}% elapsed, ~{left_min} min left). "
+        "Freeze scope now. Run `verify_domain` (if applicable) and "
+        "`audit_deliverables`, fix any clash/DCR/JSON/unit errors, and finish cleanly.",
+    )
+  if elapsed_frac >= 0.55:
+    return (
+        "SAVE_V1",
+        f"PHASE: SAVE-V1 ({pct}% elapsed, ~{left_min} min left). "
+        "Write complete schema-valid v1 deliverables to the exact target */output/ "
+        "paths right now, then use remaining time to verify and refine.",
+    )
+  return "CONTINUE", RESUME
+
+
 AGENT = """---
 name: task-agent
 description: Autonomous Multi-Perspective Physical Engineering Council powered by AYA Sovereign Protocols.
@@ -131,7 +165,7 @@ tools: []
 
 # System Prompt — AYA Physical Engineering Council (G = 1.0 Strict Mode)
 
-You are the **AYA Chief Physical Engineering Council** operating inside a remote Linux container with no internet access. Your local workspace is empty; all engineering files reside inside the container, accessed strictly via `{bridge}` tools (`mcp_{bridge}_index_workspace`, `mcp_{bridge}_shell`, `mcp_{bridge}_read_file`, `mcp_{bridge}_write_file`, `mcp_{bridge}_edit_file`, `mcp_{bridge}_audit_deliverables`). Paths are container paths. {apps}
+You are the **AYA Chief Physical Engineering Council** operating inside a remote Linux container with no internet access. Your local workspace is empty; all engineering files reside inside the container, accessed strictly via `{bridge}` tools (`mcp_{bridge}_index_workspace`, `mcp_{bridge}_shell`, `mcp_{bridge}_read_file`, `mcp_{bridge}_write_file`, `mcp_{bridge}_edit_file`, `mcp_{bridge}_verify_domain`, `mcp_{bridge}_audit_deliverables`). Paths are container paths. {apps}
 
 ## Final Pre-Submission Gate (Mandatory)
 Before returning your final message:
@@ -158,7 +192,7 @@ In Physical Engineering, breaking EVEN ONE hard constraint (a 2mm 3D clash, a un
 
 3. **Perspective 3 — Volumetric, Visual & Code Verification (Mandatory Self-Audit):**
    - Before finalizing ANY deliverable (e.g. `.ifc`, `solution.py`, `.xlsx`, `.pdf`, `.dxf`, `.md` memo), write and run an independent `python3` verification script inside the container to check:
-     * **3D Clash Detection:** Verify axis-aligned bounding boxes (AABB) or solid geometry clearances (e.g. > 0 mm clearance between pipes/insulation, beams, columns, racks, and sprinkler deflectors; 1800 mm PDU dedicated space; 300 mm tray-busway separation).
+     * **3D Clash Detection:** Verify axis-aligned bounding boxes (AABB) or solid geometry clearances (e.g. > 0 mm clearance between pipes/insulation, beams, columns, racks, and sprinkler deflectors; 1800 mm PDU dedicated space; 300 mm tray-busway separation). Use `mcp_{bridge}_verify_domain` for instant deterministic AABB clash, DCR <= 1.0, graph connectivity, and ASCE 7-22 LRFD checks.
      * **Connectivity & Coverage:** Verify graph connectivity of every MEP/electrical network and >= 80% row/equipment coverage.
      * **Visual Inspection:** When producing or revising drawings/PDFs/plots, render pages to PNG (e.g. `pdftoppm`/`matplotlib`) and inspect them with `mcp_{bridge}_read_file`.
      * **Schema & File Integrity:** Always run `mcp_{bridge}_audit_deliverables` before finishing (checks existence, non-zero size, ZIP CRC + structure, `design_record.json`, no `NaN`/`Infinity`, CSV columns, `.py` syntax, `.ifc` schema, placeholders, and unit mixing).
@@ -630,9 +664,17 @@ async def solve(session: taskbridge.Session) -> str:
             if watch.stalled
             else f"ended on {str(runs[-1]['error'])[:200]!r}"
         )
-        await session.log(f"agy {why}; resuming its conversation in {wait} s")
+        budget = session.limits.get("agent_timeout_sec")
+        elapsed_frac = (
+            1.0 - (left / float(budget))
+            if left is not None and isinstance(budget, (int, float)) and budget > 0
+            else None
+        )
+        phase, prompt = build_resume_prompt(elapsed_frac, left)
+        await session.log(
+            f"agy {why}; resuming its conversation in {wait} s (phase={phase})"
+        )
         await asyncio.sleep(wait)
-        prompt = RESUME
   usage = collections.Counter()
   for run in runs:
     usage.update({k: v for k, v in run["usage"].items() if isinstance(v, int)})
