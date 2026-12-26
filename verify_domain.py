@@ -224,6 +224,90 @@ def check_dcr_items(items: list[dict[str, Any]], max_dcr: float = 1.0) -> dict[s
   }
 
 
+def evaluate_opt_ratchet(
+    baseline: dict[str, Any],
+    candidate: dict[str, Any],
+    direction: str = "minimize",
+) -> dict[str, Any]:
+  """Monotonic optimization ratchet for PLE scoring (`s = 0.4p + 0.6*G*O'`).
+
+  Accepts `candidate` ONLY when `candidate.feasible` is True (`G = 1`) AND
+  its objective strictly improves over a feasible `baseline`. If `baseline`
+  is infeasible (`G = 0`), any feasible candidate is accepted immediately.
+  """
+  if direction not in ("minimize", "maximize"):
+    raise ValueError(f"direction must be 'minimize' or 'maximize', got {direction!r}")
+  b_feas = bool(baseline.get("feasible", False))
+  c_feas = bool(candidate.get("feasible", False))
+  b_obj = float(baseline["objective"])
+  c_obj = float(candidate["objective"])
+  if not c_feas:
+    return {
+        "accept": False,
+        "reason": "REJECT_INFEASIBLE (G=0): keep baseline.",
+        "direction": direction,
+        "baseline_objective": b_obj,
+        "candidate_objective": c_obj,
+        "delta": round(c_obj - b_obj, 6),
+    }
+  if not b_feas:
+    return {
+        "accept": True,
+        "reason": "ACCEPT_FIRST_FEASIBLE (G=0->1).",
+        "direction": direction,
+        "baseline_objective": b_obj,
+        "candidate_objective": c_obj,
+        "delta": round(c_obj - b_obj, 6),
+    }
+  improved = (c_obj < b_obj) if direction == "minimize" else (c_obj > b_obj)
+  pct = ((b_obj - c_obj) / abs(b_obj) * 100.0) if (direction == "minimize" and b_obj != 0) else (
+      ((c_obj - b_obj) / abs(b_obj) * 100.0) if b_obj != 0 else 0.0
+  )
+  return {
+      "accept": improved,
+      "reason": (
+          f"ACCEPT_IMPROVED ({pct:.2f}% better, G=1)."
+          if improved
+          else f"REJECT_NO_IMPROVEMENT ({pct:.2f}%, keep baseline)."
+      ),
+      "direction": direction,
+      "baseline_objective": b_obj,
+      "candidate_objective": c_obj,
+      "delta": round(c_obj - b_obj, 6),
+      "improvement_pct": round(pct, 4),
+  }
+
+
+def dual_check_values(
+    pairs: list[dict[str, Any]], rel_tol: float = 0.01
+) -> dict[str, Any]:
+  """Adversarial dual-check comparing primary vs independent secondary math.
+
+  Each entry requires: `name`, `primary`, `secondary`.
+  """
+  mismatches: list[dict[str, Any]] = []
+  for row in pairs:
+    name = str(row["name"])
+    a = float(row["primary"])
+    b = float(row["secondary"])
+    denom = max(abs(a), abs(b), 1e-12)
+    rel_err = abs(a - b) / denom
+    if rel_err > rel_tol:
+      mismatches.append({
+          "name": name,
+          "primary": a,
+          "secondary": b,
+          "rel_err": round(rel_err, 6),
+          "tol": rel_tol,
+      })
+  return {
+      "ok": len(mismatches) == 0,
+      "checked": len(pairs),
+      "rel_tol": rel_tol,
+      "mismatches": mismatches[:30],
+  }
+
+
 def build_domain_check_command(spec: dict[str, Any]) -> str:
   """Builds a bash command to run `verify_domain` checks inside the container."""
   payload = json.dumps(spec)
@@ -282,6 +366,27 @@ if "asce7" in spec:
     combos = {{"LC1": 1.4*D, "LC2": 1.2*D+1.6*L+0.5*m, "LC3": 1.2*D+1.6*m+L, "LC4": 1.2*D+W+L+0.5*m, "LC5": 1.2*D+E+L+0.2*S, "LC6": 0.9*D+W, "LC7": 0.9*D+E}}
     gov = max(combos, key=combos.__getitem__)
     out["asce7"] = {{"combos": {{k: round(v, 4) for k, v in combos.items()}}, "governing": gov, "governing_value": round(combos[gov], 4)}}
+if "ratchet" in spec:
+    rt = spec["ratchet"]
+    b = rt["baseline"]; c = rt["candidate"]; direction = rt.get("direction", "minimize")
+    bf = bool(b.get("feasible", False)); cf = bool(c.get("feasible", False))
+    bo = float(b["objective"]); co = float(c["objective"])
+    if not cf:
+        acc, reason = False, "REJECT_INFEASIBLE (G=0)"
+    elif not bf:
+        acc, reason = True, "ACCEPT_FIRST_FEASIBLE (G=0->1)"
+    else:
+        acc = (co < bo) if direction == "minimize" else (co > bo)
+        reason = "ACCEPT_IMPROVED" if acc else "REJECT_NO_IMPROVEMENT"
+    out["ratchet"] = {{"accept": acc, "reason": reason, "direction": direction, "baseline": bo, "candidate": co, "delta": round(co - bo, 6)}}
+if "dual_check" in spec:
+    dc = spec["dual_check"]; tol = float(dc.get("rel_tol", 0.01)); mm = []
+    for row in dc.get("pairs", []):
+        a = float(row["primary"]); b = float(row["secondary"])
+        re_ = abs(a - b) / max(abs(a), abs(b), 1e-12)
+        if re_ > tol: mm.append({{"name": str(row["name"]), "primary": a, "secondary": b, "rel_err": round(re_, 6)}})
+    out["dual_check"] = {{"ok": not mm, "rel_tol": tol, "mismatches": mm[:20]}}
+    if mm: out["ok"] = False
 print(json.dumps(out, ensure_ascii=False))
 sys.exit(0 if out["ok"] else 1)
 """

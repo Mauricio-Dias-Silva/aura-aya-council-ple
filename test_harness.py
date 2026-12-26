@@ -303,6 +303,66 @@ class TestVerifyDomain(unittest.TestCase):
     self.assertTrue(data["ok"])
     self.assertEqual(data["asce7"]["governing"], "LC2")
 
+  def test_opt_ratchet_and_dual_check(self) -> None:
+    # Minimize cost: feasible cheaper candidate accepted
+    r_ok = verify_domain.evaluate_opt_ratchet(
+        {"feasible": True, "objective": 100.0},
+        {"feasible": True, "objective": 82.0},
+        direction="minimize",
+    )
+    self.assertTrue(r_ok["accept"])
+    self.assertAlmostEqual(r_ok["improvement_pct"], 18.0, places=3)
+    # Infeasible cheaper candidate MUST be rejected (G=0)
+    r_infeas = verify_domain.evaluate_opt_ratchet(
+        {"feasible": True, "objective": 100.0},
+        {"feasible": False, "objective": 50.0},
+        direction="minimize",
+    )
+    self.assertFalse(r_infeas["accept"])
+    # Worse feasible candidate MUST be rejected (monotonic ratchet)
+    r_worse = verify_domain.evaluate_opt_ratchet(
+        {"feasible": True, "objective": 100.0},
+        {"feasible": True, "objective": 110.0},
+        direction="minimize",
+    )
+    self.assertFalse(r_worse["accept"])
+    # First feasible beats infeasible baseline
+    r_first = verify_domain.evaluate_opt_ratchet(
+        {"feasible": False, "objective": 10.0},
+        {"feasible": True, "objective": 90.0},
+        direction="minimize",
+    )
+    self.assertTrue(r_first["accept"])
+    # Dual-check catches >1% divergence
+    dc_ok = verify_domain.dual_check_values(
+        [{"name": "shear", "primary": 100.0, "secondary": 100.5}], rel_tol=0.01
+    )
+    self.assertTrue(dc_ok["ok"])
+    dc_bad = verify_domain.dual_check_values(
+        [{"name": "moment", "primary": 100.0, "secondary": 105.0}], rel_tol=0.01
+    )
+    self.assertFalse(dc_bad["ok"])
+    self.assertEqual(dc_bad["mismatches"][0]["name"], "moment")
+    # Embedded command test for ratchet + dual_check
+    cmd = verify_domain.build_domain_check_command({
+        "ratchet": {
+            "baseline": {"feasible": True, "objective": 120.0},
+            "candidate": {"feasible": True, "objective": 95.0},
+            "direction": "minimize",
+        },
+        "dual_check": {
+            "rel_tol": 0.01,
+            "pairs": [{"name": "load", "primary": 50.0, "secondary": 50.2}],
+        },
+    })
+    body = cmd.split("<<'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
+    proc = _run_embedded_python(body)
+    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+    data = json.loads(proc.stdout)
+    self.assertTrue(data["ok"])
+    self.assertTrue(data["ratchet"]["accept"])
+    self.assertTrue(data["dual_check"]["ok"])
+
 
 if __name__ == "__main__":
   unittest.main(verbosity=2)

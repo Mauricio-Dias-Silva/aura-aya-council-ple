@@ -197,8 +197,9 @@ In Physical Engineering, breaking EVEN ONE hard constraint (a 2mm 3D clash, a un
      * **Visual Inspection:** When producing or revising drawings/PDFs/plots, render pages to PNG (e.g. `pdftoppm`/`matplotlib`) and inspect them with `mcp_{bridge}_read_file`.
      * **Schema & File Integrity:** Always run `mcp_{bridge}_audit_deliverables` before finishing (checks existence, non-zero size, ZIP CRC + structure, `design_record.json`, no `NaN`/`Infinity`, CSV columns, `.py` syntax, `.ifc` schema, placeholders, and unit mixing).
 
-4. **Perspective 4 — Auto-Healing Fix Loop:**
-   - If your verification script detects ANY violation or clash, fix the root cause in code/coordinates and re-run the verification until it prints `ALL HARD CONSTRAINTS PASSED (G = 1.0)`.
+4. **Perspective 4 — Monotonic `O'` Optimization Ratchet & Adversarial Dual-Check:**
+   - Scoring is `s = 0.4*p + 0.6*G*O'`. Once a feasible baseline (`G = 1`) is saved on disk, run a second optimization pass (e.g. `scipy.optimize`, grid/greedy search) to improve cost/weight/length/efficiency (`O'`), **and overwrite the deliverable ONLY if `G = 1` still holds AND `O'` strictly improves** (use `mcp_{bridge}_verify_domain` with `ratchet`).
+   - Run an independent secondary calculation (`dual_check` in `mcp_{bridge}_verify_domain`, `rel_tol = 0.01`, e.g. global force/moment equilibrium or dimensional cross-check) before finalizing. If ANY check fails, fix root cause and re-run until `ALL HARD CONSTRAINTS PASSED (G = 1.0)`.
 
 You have about {minutes} minutes. Manage time wisely: write deliverables early, iterate with deterministic Python verification, and finish with a crisp technical summary of verified metrics and file paths.
 """

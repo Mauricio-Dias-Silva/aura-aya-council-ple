@@ -164,7 +164,9 @@ TOOLS = [
             " container: 3D AABB clashes/clearances (`boxes`, `min_clearance`),"
             " structural DCR demand/capacity <= 1.0 (`dcr_items`, `max_dcr`),"
             " MEP/electrical graph connectivity (`graph`: nodes/edges/source/"
-            "required_nodes), and ASCE 7-22 LRFD load combinations (`asce7`)."
+            "required_nodes), ASCE 7-22 LRFD load combinations (`asce7`),"
+            " monotonic optimization ratchet (`ratchet`: baseline/candidate/"
+            "direction), and adversarial dual-check (`dual_check`: rel_tol/pairs)."
         ),
         "inputSchema": _schema(
             {
@@ -172,7 +174,8 @@ TOOLS = [
                     "type": "object",
                     "description": (
                         "JSON spec with any subset of keys: boxes,"
-                        " min_clearance, dcr_items, max_dcr, graph, asce7."
+                        " min_clearance, dcr_items, max_dcr, graph, asce7,"
+                        " ratchet, dual_check."
                     ),
                 },
             },
