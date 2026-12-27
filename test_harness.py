@@ -149,6 +149,27 @@ class TestRuntimeGate(unittest.TestCase):
       prompt = runtime_gate.format_audit_repair_prompt(report)
       self.assertIn("NO_OUTPUT_DELIVERABLES", prompt)
 
+  def test_keep_placeholder_ignored(self) -> None:
+    with tempfile.TemporaryDirectory() as td:
+      out = pathlib.Path(td) / "task_keep" / "output"
+      out.mkdir(parents=True)
+      (out / ".keep").write_bytes(b"")
+      proc = _run_embedded_python(runtime_gate.build_runtime_audit_script(td))
+      self.assertEqual(proc.returncode, 1)
+      report = runtime_gate.parse_audit_output(proc.stdout)
+      self.assertFalse(report["ok"])
+      self.assertTrue(any("NO_OUTPUT_DELIVERABLES" in e for e in report["errors"]))
+      self.assertFalse(any("EMPTY_FILE" in e for e in report["errors"]))
+
+      zp = out / "submission.zip"
+      with zipfile.ZipFile(zp, "w") as z:
+        z.writestr("design_record.json", json.dumps({"ok": True}))
+      proc2 = _run_embedded_python(runtime_gate.build_runtime_audit_script(td))
+      self.assertEqual(proc2.returncode, 0, proc2.stdout + proc2.stderr)
+      report2 = runtime_gate.parse_audit_output(proc2.stdout)
+      self.assertTrue(report2["ok"])
+      self.assertEqual(report2["errors"], [])
+
   def test_valid_zip_and_json_pass(self) -> None:
     with tempfile.TemporaryDirectory() as td:
       out = pathlib.Path(td) / "task_ok" / "output"

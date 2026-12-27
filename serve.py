@@ -61,7 +61,7 @@ RESPONSES_ONLY = re.compile(
 # (marked()); other models cache on their own.
 CACHE_MARK = "claude" in MODEL.lower()
 COMPACT_AT_TOKENS = int(os.environ.get("COMPACT_AT_TOKENS", "150000"))
-MAX_AGENT_TURNS = int(os.environ.get("MAX_AGENT_TURNS", "28"))
+MAX_AGENT_TURNS = int(os.environ.get("MAX_AGENT_TURNS", "48"))
 MODEL_TIMEOUT_SEC = int(os.environ.get("MODEL_TIMEOUT_SEC", "180"))
 TOOL_RESULT_CHARS = 30_000
 # MCP tools are offered as functions up to this many characters of JSON in all
@@ -917,12 +917,14 @@ class Agent:
         if left is None
         else min(FINISH_MARGIN_SEC, max(left, 0) / 4)
     )
+    v1_turn = max(10, int(self.max_turns * 0.6))
     turn_budget_note = (
         f"\n\nStrict Turn Budget: You have at most {self.max_turns} tool-calling"
-        f" turns. You MUST write a complete, passing v1 deliverable into the"
-        f" required output/ path by turn {max(6, self.max_turns // 2)}, verify"
-        f" it with audit_deliverables, and finish before turn"
-        f" {self.max_turns}."
+        f" turns. You MUST write AND execute your deliverable packaging script"
+        f" so the final required output/ files (including any submission.zip)"
+        f" exist on disk by turn {v1_turn}, verify them with"
+        f" audit_deliverables, and use remaining turns only to refine O' or"
+        f" polish."
         if self.max_turns > 0
         else ""
     )
@@ -976,7 +978,7 @@ class Agent:
               ),
           })
           continue
-        if visible(reply.text) and gate_retries < 2:
+        if (visible(reply.text) or nudges >= 2) and gate_retries < 4:
           left = self.session.time_left()
           if left is None or left >= self.finish_margin + 120:
             try:
@@ -993,8 +995,9 @@ class Agent:
               audit_report = None
             if audit_report is not None and not audit_report.get("ok"):
               gate_retries += 1
+              nudges = 0
               await self.session.log(
-                  f"runtime_gate failed (retry {gate_retries}/2):"
+                  f"runtime_gate failed (retry {gate_retries}/4):"
                   f" {audit_report.get('errors')}"
               )
               self.messages.append({
@@ -1052,7 +1055,7 @@ class Agent:
           footer += f"\n{hint}"
         self.messages[-1]["content"] += footer
       if self.max_turns > 0 and turn >= self.max_turns:
-        if turn < self.max_turns + 3 and gate_retries < 2:
+        if turn < self.max_turns + 8 and gate_retries < 4:
           try:
             audit_res = await self.session.exec(
                 runtime_gate.build_runtime_audit_command(self.session.workdir),
@@ -1066,7 +1069,7 @@ class Agent:
           if audit_report is not None and not audit_report.get("ok"):
             gate_retries += 1
             await self.session.log(
-                f"turn-budget runtime_gate failed (retry {gate_retries}/2):"
+                f"turn-budget runtime_gate failed (retry {gate_retries}/4):"
                 f" {audit_report.get('errors')}"
             )
             self.messages.append({

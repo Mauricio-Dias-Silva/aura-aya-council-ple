@@ -62,6 +62,8 @@ def _audit_one(p, errors, warnings, checked):
         return
     if os.path.isdir(p):
         return
+    if os.path.basename(p) in ('.keep', '.gitkeep'):
+        return
     sz = os.path.getsize(p)
     checked.append({'path': p, 'bytes': sz})
     if sz == 0:
@@ -208,7 +210,7 @@ if not targets:
         for root, dirs, files in os.walk(d):
             dirs[:] = [x for x in dirs if x not in IGNORE_DIRS]
             for fn in sorted(files):
-                if fn.endswith('.pyc'):
+                if fn.endswith('.pyc') or fn in ('.keep', '.gitkeep'):
                     continue
                 targets.append(os.path.join(root, fn))
                 if len(targets) >= 80:
