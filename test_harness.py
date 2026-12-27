@@ -23,6 +23,7 @@ import py_compile
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 import zipfile
 
@@ -30,6 +31,30 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 os.environ.setdefault("TASK_RELAY_URL", "http://127.0.0.1:0")
 os.environ.setdefault("TASK_WORKDIR", "/")
+
+try:
+  import openai  # noqa: F401
+except ModuleNotFoundError:
+  _openai_stub = types.ModuleType("openai")
+
+  class _OpenAIError(Exception):
+    pass
+
+  class _APIError(_OpenAIError):
+    pass
+
+  class _APIStatusError(_APIError):
+    status_code = 0
+
+  class _AsyncOpenAI:
+    def __init__(self, **kwargs):
+      self.kwargs = kwargs
+
+  _openai_stub.OpenAIError = _OpenAIError
+  _openai_stub.APIError = _APIError
+  _openai_stub.APIStatusError = _APIStatusError
+  _openai_stub.AsyncOpenAI = _AsyncOpenAI
+  sys.modules["openai"] = _openai_stub
 
 import runtime_gate
 import serve
@@ -64,32 +89,39 @@ class TestSchemaAndWiring(unittest.TestCase):
   def test_task_tools_matches_mcp_tools_exactly(self) -> None:
     mcp_names = {t["name"] for t in task_mcp.TOOLS}
     handler_names = set(task_mcp.HANDLERS.keys())
-    serve_names = set(serve.TASK_TOOLS)
+    serve_names = {t["function"]["name"] for t in serve.TOOLS}
     self.assertEqual(mcp_names, handler_names)
-    self.assertEqual(mcp_names, serve_names)
-    self.assertIn("index_workspace", serve_names)
-    self.assertIn("verify_domain", serve_names)
-    self.assertIn("audit_deliverables", serve_names)
+    self.assertEqual(
+        serve_names,
+        {
+            "bash",
+            "read_file",
+            "write_file",
+            "edit_file",
+            "index_workspace",
+            "verify_domain",
+            "audit_deliverables",
+        },
+    )
 
   def test_agent_prompt_formats_cleanly(self) -> None:
-    rendered = serve.AGENT.format(
+    rendered = serve.SYSTEM.format(
         workdir="/filesystem",
+        mcp="",
         minutes=45,
-        apps="App X",
-        bridge="task",
     )
-    self.assertIn("mcp_task_index_workspace", rendered)
-    self.assertIn("mcp_task_verify_domain", rendered)
-    self.assertIn("mcp_task_audit_deliverables", rendered)
+    self.assertIn("index_workspace", rendered)
+    self.assertIn("verify_domain", rendered)
+    self.assertIn("audit_deliverables", rendered)
     self.assertIn("calc_model.py", rendered)
     self.assertIn("results.json", rendered)
 
   def test_adaptive_time_budget_phases(self) -> None:
-    self.assertEqual(serve.build_resume_prompt(None, None)[0], "CONTINUE")
-    self.assertEqual(serve.build_resume_prompt(0.30, 1400)[0], "CONTINUE")
-    self.assertEqual(serve.build_resume_prompt(0.60, 800)[0], "SAVE_V1")
-    self.assertEqual(serve.build_resume_prompt(0.80, 400)[0], "LOCK_AND_AUDIT")
-    self.assertEqual(serve.build_resume_prompt(0.92, 160)[0], "EMERGENCY_CLOSE")
+    self.assertEqual(serve.time_phase_hint(None, None)[0], "CONTINUE")
+    self.assertEqual(serve.time_phase_hint(0.30, 1400)[0], "CONTINUE")
+    self.assertEqual(serve.time_phase_hint(0.60, 800)[0], "SAVE_V1")
+    self.assertEqual(serve.time_phase_hint(0.80, 400)[0], "LOCK_AND_AUDIT")
+    self.assertEqual(serve.time_phase_hint(0.92, 160)[0], "EMERGENCY_CLOSE")
 
 
 class TestRuntimeGate(unittest.TestCase):
