@@ -37,6 +37,7 @@ WORKDIR = __WORKDIR__
 EXPLICIT_PATHS = __EXPLICIT_PATHS__
 IGNORE_DIRS = {'.git', '__pycache__', 'node_modules', '.venv', 'venv', '.pytest_cache'}
 PLACEHOLDER_RE = re.compile(r'\b(TODO|TBD|FIXME|XXX|PLACEHOLDER)\b', re.IGNORECASE)
+STUB_RE = re.compile(r'(submission stub\s*[—–-]\s*replace|dc_model submission stub was never replaced|raise\s+NotImplementedError\b)', re.IGNORECASE)
 IMP_RE = re.compile(r'\b(kips?|psf|psi|ksi|ft|lbs?)\b', re.IGNORECASE)
 MET_RE = re.compile(r'\b(kN|MPa|kPa|Pa|kgf|mm)\b')
 CONV_RE = re.compile(r'(convert|conversion|convers[aã]o|1\s*kip\s*=|1\s*ft\s*=|4\.448|47\.88|0\.3048)', re.IGNORECASE)
@@ -123,6 +124,55 @@ def _audit_one(p, errors, warnings, checked):
             import ifcopenshell
             m = ifcopenshell.open(p)
             _ = len(list(m))
+            try:
+                import time as _t
+                import ifcopenshell.geom as _geom
+                _t0 = _t.monotonic()
+                _s = _geom.settings()
+                _s.set(_s.USE_WORLD_COORDS, True)
+                _route_cls = ('IfcPipeSegment', 'IfcCableSegment', 'IfcCableCarrierSegment', 'IfcDuctSegment')
+                _obs_cls = ('IfcColumn', 'IfcFurniture', 'IfcUnitaryEquipment', 'IfcElectricAppliance')
+                _items = []
+                for _cls in (_route_cls + _obs_cls):
+                    for _el in m.by_type(_cls):
+                        if len(_items) >= 400 or (_t.monotonic() - _t0) > 5.0:
+                            break
+                        try:
+                            _sh = _geom.create_shape(_s, _el)
+                            _v = _sh.geometry.verts
+                            if not _v or len(_v) < 3:
+                                continue
+                            _xs, _ys, _zs = _v[0::3], _v[1::3], _v[2::3]
+                            _items.append((_cls, getattr(_el, 'Name', None) or str(_el.id()), (min(_xs), min(_ys), min(_zs)), (max(_xs), max(_ys), max(_zs))))
+                        except Exception:
+                            pass
+                _clashes = []
+                _tol = 0.005  # 5mm in metres (USE_WORLD_COORDS outputs metres)
+                for _i in range(len(_items)):
+                    _c1, _n1, _lo1, _hi1 = _items[_i]
+                    if _c1 not in _route_cls:
+                        continue
+                    for _j in range(len(_items)):
+                        if _i == _j:
+                            continue
+                        _c2, _n2, _lo2, _hi2 = _items[_j]
+                        if _c2 == _c1:
+                            continue
+                        if _c2 in _route_cls and _j < _i:
+                            continue
+                        _ox = min(_hi1[0], _hi2[0]) - max(_lo1[0], _lo2[0])
+                        _oy = min(_hi1[1], _hi2[1]) - max(_lo1[1], _lo2[1])
+                        _oz = min(_hi1[2], _hi2[2]) - max(_lo1[2], _lo2[2])
+                        if _ox > _tol and _oy > _tol and _oz > _tol:
+                            _clashes.append(f'{_c1}:{_n1}<->{_c2}:{_n2}')
+                            if len(_clashes) >= 5:
+                                break
+                    if len(_clashes) >= 5:
+                        break
+                if _clashes:
+                    errors.append(f'IFC_3D_CLASH: {p} has {len(_clashes)}+ hard 3D overlaps: {_clashes[:4]}')
+            except Exception:
+                pass
         except ImportError:
             warnings.append(f'IFC_CHECK_SKIPPED: ifcopenshell missing for {p}')
         except Exception as e:
@@ -187,6 +237,8 @@ def _audit_one(p, errors, warnings, checked):
     if low.endswith(('.md', '.txt', '.json', '.csv', '.py', '.yaml', '.yml')) and sz <= 2 * 1024 * 1024:
         try:
             raw_t = open(p, encoding='utf-8', errors='replace').read()
+            if STUB_RE.search(raw_t):
+                errors.append(f'UNREPLACED_STUB: {p} still contains template stub code')
             ph = sorted(set(x.upper() for x in PLACEHOLDER_RE.findall(raw_t)))
             if ph:
                 warnings.append(f'PLACEHOLDERS: {p} contains {ph}')

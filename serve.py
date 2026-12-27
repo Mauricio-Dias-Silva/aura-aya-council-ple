@@ -60,7 +60,7 @@ RESPONSES_ONLY = re.compile(
 # Claude reuses a cached prompt prefix only where a request marks one
 # (marked()); other models cache on their own.
 CACHE_MARK = "claude" in MODEL.lower()
-COMPACT_AT_TOKENS = int(os.environ.get("COMPACT_AT_TOKENS", "150000"))
+COMPACT_AT_TOKENS = int(os.environ.get("COMPACT_AT_TOKENS", "160000"))
 MAX_AGENT_TURNS = int(os.environ.get("MAX_AGENT_TURNS", "100"))
 MODEL_TIMEOUT_SEC = int(os.environ.get("MODEL_TIMEOUT_SEC", "180"))
 TOOL_RESULT_CHARS = 30_000
@@ -941,7 +941,7 @@ class Agent:
         {"role": "user", "content": self.session.instruction},
     ]
     # head: the text of an answer cut off at the output limit
-    nudges, head, gate_retries, turn = 0, "", 0, 0
+    nudges, head, gate_retries, turn, midflight_checked = 0, "", 0, 0, False
     while True:
       left = self.session.time_left()
       if left is not None and left < self.finish_margin:
@@ -1054,6 +1054,34 @@ class Agent:
         if hint:
           footer += f"\n{hint}"
         self.messages[-1]["content"] += footer
+      if (
+          not midflight_checked
+          and self.max_turns >= 40
+          and turn >= self.max_turns // 2
+      ):
+        midflight_checked = True
+        try:
+          mf_res = await self.session.exec(
+              runtime_gate.build_runtime_audit_command(self.session.workdir),
+              45,
+          )
+          mf_report = runtime_gate.parse_audit_output(
+              mf_res.get("output") or ""
+          )
+        except (taskbridge.TaskError, RuntimeError, ValueError):
+          mf_report = None
+        if mf_report is not None and not mf_report.get("ok"):
+          await self.session.log(
+              f"midflight_audit failed at turn {turn}/{self.max_turns}:"
+              f" {mf_report.get('errors')}"
+          )
+          self.messages[-1]["content"] += (
+              f"\n[MID-FLIGHT AUDIT FAILED AT TURN {turn}/{self.max_turns}:"
+              f" {(mf_report.get('errors') or [])[:3]} — write and execute"
+              f" your v1 deliverable into output/ NOW so you have"
+              f" {max(1, self.max_turns - turn)} turns left to verify and fix"
+              " errors!]"
+          )
       if self.max_turns > 0 and turn >= self.max_turns:
         if turn < self.max_turns + 8 and gate_retries < 4:
           try:
@@ -1764,6 +1792,14 @@ class Agent:
       Decoded file contents, or a notice if the file is binary or empty.
     """
     data = await self.session.read_file(self.path(path))
+    if data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24:
+      w = int.from_bytes(data[16:20], "big")
+      h = int.from_bytes(data[20:24], "big")
+      return (
+          f"{path} is a {w}x{h} PNG image ({len(data)} bytes); inspect it in"
+          " bash with python3 (PIL.Image / numpy / pypdfium2) rather than"
+          " writing a custom PNG decoder"
+      )
     if b"\0" in data[:8192]:
       return (
           f"{path} is a binary file ({len(data)} bytes); inspect it with bash"

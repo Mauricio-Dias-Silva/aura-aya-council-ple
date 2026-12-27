@@ -170,6 +170,49 @@ class TestRuntimeGate(unittest.TestCase):
       self.assertTrue(report2["ok"])
       self.assertEqual(report2["errors"], [])
 
+  def test_unreplaced_stub_detected(self) -> None:
+    with tempfile.TemporaryDirectory() as td:
+      out = pathlib.Path(td) / "task_stub" / "output"
+      out.mkdir(parents=True)
+      sol = out / "solution.py"
+      sol.write_text(
+          '"""Submission stub — replace this whole file."""\n'
+          'raise SystemExit("dc_model submission stub was never replaced")\n',
+          encoding="utf-8",
+      )
+      proc = _run_embedded_python(runtime_gate.build_runtime_audit_script(td))
+      self.assertEqual(proc.returncode, 1)
+      report = runtime_gate.parse_audit_output(proc.stdout)
+      self.assertFalse(report["ok"])
+      self.assertTrue(any("UNREPLACED_STUB" in e for e in report["errors"]))
+
+      sol.write_text('print("real model generated")\n', encoding="utf-8")
+      proc2 = _run_embedded_python(runtime_gate.build_runtime_audit_script(td))
+      self.assertEqual(proc2.returncode, 0, proc2.stdout + proc2.stderr)
+      report2 = runtime_gate.parse_audit_output(proc2.stdout)
+      self.assertTrue(report2["ok"])
+
+  def test_png_read_file_hint(self) -> None:
+    import asyncio
+    png_bytes = (
+        b"\x89PNG\r\n\x1a\n"
+        + (13).to_bytes(4, "big")
+        + b"IHDR"
+        + (1200).to_bytes(4, "big")
+        + (800).to_bytes(4, "big")
+    )
+
+    class _FakeSession:
+      workdir = "/app/files"
+
+      async def read_file(self, path: str) -> bytes:
+        return png_bytes
+
+    agent = serve.Agent(_FakeSession())
+    msg = asyncio.run(agent.read_file("plan.png"))
+    self.assertIn("1200x800 PNG image", msg)
+    self.assertIn("PIL.Image", msg)
+
   def test_valid_zip_and_json_pass(self) -> None:
     with tempfile.TemporaryDirectory() as td:
       out = pathlib.Path(td) / "task_ok" / "output"
