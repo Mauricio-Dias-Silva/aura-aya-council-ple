@@ -200,6 +200,9 @@ out_dirs = sorted(set(
         glob.glob(os.path.join(WORKDIR, 'output'))
         + glob.glob(os.path.join(WORKDIR, '*', 'output'))
         + glob.glob(os.path.join(WORKDIR, '*', '*', 'output'))
+        + glob.glob(os.path.join(WORKDIR, 'submission'))
+        + glob.glob(os.path.join(WORKDIR, '*', 'submission'))
+        + glob.glob(os.path.join(WORKDIR, '*', '*', 'submission'))
     )
     if os.path.isdir(d)
 ))
@@ -224,7 +227,7 @@ for p in targets:
 # verify any produced design_record.json (standalone or inside ZIP) keeps all keys.
 ref_keys = set()
 for root, dirs, fnames in os.walk(WORKDIR):
-    dirs[:] = [x for x in dirs if x not in IGNORE_DIRS and x != 'output']
+    dirs[:] = [x for x in dirs if x not in IGNORE_DIRS and x not in ('output', 'submission')]
     for fn in fnames:
         if fn.lower() == 'design_record.json':
             try:
@@ -297,7 +300,7 @@ templates = []
 for root, dirs, fnames in os.walk(WORKDIR):
     dirs[:] = sorted(d for d in dirs if d not in IGNORE_DIRS)
     rel_root = os.path.relpath(root, WORKDIR)
-    if os.path.basename(root) == 'output':
+    if os.path.basename(root) in ('output', 'submission'):
         output_dirs.append(root)
     for fn in sorted(fnames):
         if len(files) >= MAX_FILES:

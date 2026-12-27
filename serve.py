@@ -61,7 +61,7 @@ RESPONSES_ONLY = re.compile(
 # (marked()); other models cache on their own.
 CACHE_MARK = "claude" in MODEL.lower()
 COMPACT_AT_TOKENS = int(os.environ.get("COMPACT_AT_TOKENS", "150000"))
-MAX_AGENT_TURNS = int(os.environ.get("MAX_AGENT_TURNS", "48"))
+MAX_AGENT_TURNS = int(os.environ.get("MAX_AGENT_TURNS", "100"))
 MODEL_TIMEOUT_SEC = int(os.environ.get("MODEL_TIMEOUT_SEC", "180"))
 TOOL_RESULT_CHARS = 30_000
 # MCP tools are offered as functions up to this many characters of JSON in all
