@@ -122,6 +122,18 @@ class TestSchemaAndWiring(unittest.TestCase):
     self.assertEqual(serve.time_phase_hint(0.60, 800)[0], "SAVE_V1")
     self.assertEqual(serve.time_phase_hint(0.80, 400)[0], "LOCK_AND_AUDIT")
     self.assertEqual(serve.time_phase_hint(0.92, 160)[0], "EMERGENCY_CLOSE")
+    # Turn-based pacing overrides 6-hour (360m) clock illusion:
+    self.assertEqual(
+        serve.time_phase_hint(0.05, 18000, turn=14, max_turns=28)[0], "SAVE_V1"
+    )
+    self.assertEqual(
+        serve.time_phase_hint(0.05, 18000, turn=21, max_turns=28)[0],
+        "LOCK_AND_AUDIT",
+    )
+    self.assertEqual(
+        serve.time_phase_hint(0.05, 18000, turn=25, max_turns=28)[0],
+        "EMERGENCY_CLOSE",
+    )
 
 
 class TestRuntimeGate(unittest.TestCase):

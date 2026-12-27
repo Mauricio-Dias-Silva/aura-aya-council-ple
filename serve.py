@@ -61,6 +61,8 @@ RESPONSES_ONLY = re.compile(
 # (marked()); other models cache on their own.
 CACHE_MARK = "claude" in MODEL.lower()
 COMPACT_AT_TOKENS = int(os.environ.get("COMPACT_AT_TOKENS", "150000"))
+MAX_AGENT_TURNS = int(os.environ.get("MAX_AGENT_TURNS", "28"))
+MODEL_TIMEOUT_SEC = int(os.environ.get("MODEL_TIMEOUT_SEC", "180"))
 TOOL_RESULT_CHARS = 30_000
 # MCP tools are offered as functions up to this many characters of JSON in all
 DIRECT_MCP_CHARS = 40_000
@@ -128,7 +130,7 @@ client = openai.AsyncOpenAI(
     base_url=os.environ.get("MODEL_BASE_URL"),
     api_key=os.environ.get("MODEL_API_KEY") or "none",
     max_retries=0,
-    timeout=900,
+    timeout=MODEL_TIMEOUT_SEC,
 )
 
 SYSTEM = """You are the AYA 4-Perspective Physical Engineering Council working on a high-stakes engineering task in a Linux container. Your tools act inside it: index_workspace, bash (starts in {workdir}), read_file, write_file, edit_file, verify_domain, and audit_deliverables. The container has no internet access.{mcp}
@@ -164,23 +166,28 @@ def time_phase_hint(
     elapsed_ratio: float | None,
     left_sec: float | None,
     finish_margin: float = FINISH_MARGIN_SEC,
+    turn: int = 0,
+    max_turns: int = 0,
 ) -> tuple[str, str]:
-  """Returns (phase, guidance) based on elapsed fraction and seconds left."""
+  """Returns (phase, guidance) based on elapsed fraction, turns, and time left."""
+  turn_ratio = (turn / max_turns) if (max_turns and max_turns > 0) else None
+  ratios = [r for r in (elapsed_ratio, turn_ratio) if r is not None]
+  ratio = max(ratios) if ratios else None
   if (left_sec is not None and left_sec <= finish_margin + 60) or (
-      elapsed_ratio is not None and elapsed_ratio >= 0.88
+      ratio is not None and ratio >= 0.88
   ):
     return (
         "EMERGENCY_CLOSE",
         "[PHASE: EMERGENCY_CLOSE — save all required deliverables NOW, run"
         " audit_deliverables, and provide your final summary immediately]",
     )
-  if elapsed_ratio is not None and elapsed_ratio >= 0.72:
+  if ratio is not None and ratio >= 0.72:
     return (
         "LOCK_AND_AUDIT",
         "[PHASE: LOCK_AND_AUDIT — freeze design, verify G=1 via"
         " audit_deliverables and verify_domain, and finalize outputs]",
     )
-  if elapsed_ratio is not None and elapsed_ratio >= 0.50:
+  if ratio is not None and ratio >= 0.50:
     return (
         "SAVE_V1",
         "[PHASE: SAVE_V1 — ensure a valid, schema-complete v1 deliverable"
@@ -892,6 +899,7 @@ class Agent:
     # whether calls go to the Responses API rather than Chat Completions
     self.responses = MODEL.lower().startswith(RESPONSES_MODELS)
     self.finish_margin = FINISH_MARGIN_SEC
+    self.max_turns = MAX_AGENT_TURNS
 
   async def run(self) -> str:
     """Runs the agent tool-calling loop until the task is complete.
@@ -909,6 +917,15 @@ class Agent:
         if left is None
         else min(FINISH_MARGIN_SEC, max(left, 0) / 4)
     )
+    turn_budget_note = (
+        f"\n\nStrict Turn Budget: You have at most {self.max_turns} tool-calling"
+        f" turns. You MUST write a complete, passing v1 deliverable into the"
+        f" required output/ path by turn {max(6, self.max_turns // 2)}, verify"
+        f" it with audit_deliverables, and finish before turn"
+        f" {self.max_turns}."
+        if self.max_turns > 0
+        else ""
+    )
     self.messages = [
         {
             "role": "system",
@@ -916,12 +933,13 @@ class Agent:
                 workdir=self.session.workdir,
                 mcp=mcp,
                 minutes=int(left / 60) if left else "unlimited",
-            ),
+            )
+            + turn_budget_note,
         },
         {"role": "user", "content": self.session.instruction},
     ]
     # head: the text of an answer cut off at the output limit
-    nudges, head, gate_retries = 0, "", 0
+    nudges, head, gate_retries, turn = 0, "", 0, 0
     while True:
       left = self.session.time_left()
       if left is not None and left < self.finish_margin:
@@ -999,6 +1017,7 @@ class Agent:
         })
         continue
       nudges, head = 0, ""
+      turn += 1
       for call, args in zip(reply.calls.values(), arguments):
         result = (
             await self.run_tool(call["name"], args)
@@ -1014,17 +1033,53 @@ class Agent:
             {"role": "tool", "tool_call_id": call["id"], "content": result}
         )
       left = self.session.time_left()
+      elapsed_ratio = (
+          (1.0 - left / initial_left)
+          if (left is not None and initial_left is not None and initial_left > 0)
+          else None
+      )
+      _, hint = time_phase_hint(
+          elapsed_ratio, left, self.finish_margin, turn=turn, max_turns=self.max_turns
+      )
+      status_bits = []
+      if self.max_turns > 0:
+        status_bits.append(f"turn {turn}/{self.max_turns}")
       if left is not None:
-        elapsed_ratio = (
-            (1.0 - left / initial_left)
-            if (initial_left is not None and initial_left > 0)
-            else None
-        )
-        _, hint = time_phase_hint(elapsed_ratio, left, self.finish_margin)
-        footer = f"\n[{int(left // 60)} minutes left]"
+        status_bits.append(f"{int(left // 60)} minutes left")
+      if status_bits:
+        footer = f"\n[{', '.join(status_bits)}]"
         if hint:
           footer += f"\n{hint}"
         self.messages[-1]["content"] += footer
+      if self.max_turns > 0 and turn >= self.max_turns:
+        if turn < self.max_turns + 3 and gate_retries < 2:
+          try:
+            audit_res = await self.session.exec(
+                runtime_gate.build_runtime_audit_command(self.session.workdir),
+                60,
+            )
+            audit_report = runtime_gate.parse_audit_output(
+                audit_res.get("output") or ""
+            )
+          except (taskbridge.TaskError, RuntimeError, ValueError):
+            audit_report = None
+          if audit_report is not None and not audit_report.get("ok"):
+            gate_retries += 1
+            await self.session.log(
+                f"turn-budget runtime_gate failed (retry {gate_retries}/2):"
+                f" {audit_report.get('errors')}"
+            )
+            self.messages.append({
+                "role": "user",
+                "content": (
+                    "[FINAL EMERGENCY TURN] "
+                    + runtime_gate.format_audit_repair_prompt(audit_report)
+                ),
+            })
+            if self.prompt_tokens > self.compact_at():
+              await self.compact()
+            continue
+        return await self.finish("Turn budget reached.")
       if self.prompt_tokens > self.compact_at():
         await self.compact()
 
