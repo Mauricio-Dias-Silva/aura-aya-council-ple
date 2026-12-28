@@ -147,6 +147,9 @@ class TestSchemaAndWiring(unittest.TestCase):
     script = runtime_gate.build_runtime_audit_script("/tmp")
     self.assertIn("IFC_MISSING_BUILDING", script)
     self.assertIn("IFC_EXPRESS_INVALID", script)
+    self.assertIn("IFC_API_BAD_KWARG", script)
+    self.assertIn("IFC_DISCONNECTED_NETWORK", script)
+    self.assertIn("IFC_UNREACHED_EQUIPMENT", script)
     self.assertIn("IfcBuilding", script)
     with tempfile.TemporaryDirectory() as td:
       sub = pathlib.Path(td) / "submission"
@@ -165,6 +168,33 @@ class TestSchemaAndWiring(unittest.TestCase):
           any("IFC_MISSING_BUILDING" in e for e in report["errors"]),
           report["errors"],
       )
+
+  def test_ifc_api_bad_kwarg_detected(self) -> None:
+    with tempfile.TemporaryDirectory() as td:
+      out = pathlib.Path(td) / "output"
+      out.mkdir(parents=True)
+      bad_py = out / "solution.py"
+      bad_py.write_text(
+          'import ifcopenshell.api\n'
+          's = ifcopenshell.api.run("system.add_system", model, ifc_class="IfcDistributionSystem", name="Tray")\n',
+          encoding="utf-8",
+      )
+      proc = _run_embedded_python(runtime_gate.build_runtime_audit_script(td))
+      self.assertEqual(proc.returncode, 1)
+      report = runtime_gate.parse_audit_output(proc.stdout)
+      self.assertIsNotNone(report)
+      self.assertTrue(
+          any("IFC_API_BAD_KWARG" in e for e in report["errors"]),
+          report["errors"],
+      )
+      bad_py.write_text(
+          'import ifcopenshell.api\n'
+          's = ifcopenshell.api.run("system.add_system", model, ifc_class="IfcDistributionSystem")\n'
+          's.Name = "Tray"\n',
+          encoding="utf-8",
+      )
+      proc2 = _run_embedded_python(runtime_gate.build_runtime_audit_script(td))
+      self.assertEqual(proc2.returncode, 0, proc2.stdout + proc2.stderr)
 
 
 class TestRuntimeGate(unittest.TestCase):

@@ -119,6 +119,18 @@ def _audit_one(p, errors, warnings, checked):
             py_compile.compile(p, doraise=True)
         except Exception as e:
             errors.append(f'PY_SYNTAX_ERROR: {p} ({e})')
+        if sz <= 512 * 1024:
+            try:
+                _src = open(p, encoding='utf-8', errors='replace').read()
+                if 'ifcopenshell.api.run' in _src:
+                    # Generic check for common ifcopenshell.api.run kwarg mistakes (e.g. system.add_system(..., name=...))
+                    if re.search(r'ifcopenshell\.api\.run\s*\(\s*[\'"]system\.add_system[\'"][^)]*\bname\s*=', _src):
+                        errors.append(
+                            f'IFC_API_BAD_KWARG: {p} passes name= to ifcopenshell.api.run("system.add_system", ...); '
+                            f'set sys.Name = "..." after creation instead (or verify against installed ifcopenshell signature).'
+                        )
+            except Exception:
+                pass
     elif low.endswith('.ifc'):
         # Zero-dependency raw STEP text checks (work even when ifcopenshell is absent).
         if sz <= 50 * 1024 * 1024:
@@ -147,12 +159,12 @@ def _audit_one(p, errors, warnings, checked):
                 _t0 = _t.monotonic()
                 _s = _geom.settings()
                 _s.set(_s.USE_WORLD_COORDS, True)
-                _route_cls = ('IfcPipeSegment', 'IfcCableSegment', 'IfcCableCarrierSegment', 'IfcDuctSegment')
-                _obs_cls = ('IfcColumn', 'IfcFurniture', 'IfcUnitaryEquipment', 'IfcElectricAppliance')
+                _route_cls = ('IfcPipeSegment', 'IfcCableSegment', 'IfcCableCarrierSegment', 'IfcDuctSegment', 'IfcFlowSegment')
+                _obs_cls = ('IfcColumn', 'IfcBeam', 'IfcFurniture', 'IfcUnitaryEquipment', 'IfcElectricAppliance', 'IfcFireSuppressionTerminal')
                 _items = []
                 for _cls in (_route_cls + _obs_cls):
                     for _el in m.by_type(_cls):
-                        if len(_items) >= 400 or (_t.monotonic() - _t0) > 5.0:
+                        if len(_items) >= 1200 or (_t.monotonic() - _t0) > 15.0:
                             break
                         try:
                             _sh = _geom.create_shape(_s, _el)
@@ -160,10 +172,17 @@ def _audit_one(p, errors, warnings, checked):
                             if not _v or len(_v) < 3:
                                 continue
                             _xs, _ys, _zs = _v[0::3], _v[1::3], _v[2::3]
-                            _items.append((_cls, getattr(_el, 'Name', None) or str(_el.id()), (min(_xs), min(_ys), min(_zs)), (max(_xs), max(_ys), max(_zs))))
+                            _items.append((
+                                _cls,
+                                getattr(_el, 'Name', None) or str(_el.id()),
+                                (min(_xs), min(_ys), min(_zs)),
+                                (max(_xs), max(_ys), max(_zs)),
+                            ))
                         except Exception:
                             pass
+                # 1) Hard 3D AABB clash check (exact count + top 12 pairs with overlap depth & XYZ center)
                 _clashes = []
+                _clash_total = 0
                 _tol = 0.005  # 5mm in metres (USE_WORLD_COORDS outputs metres)
                 for _i in range(len(_items)):
                     _c1, _n1, _lo1, _hi1 = _items[_i]
@@ -181,13 +200,67 @@ def _audit_one(p, errors, warnings, checked):
                         _oy = min(_hi1[1], _hi2[1]) - max(_lo1[1], _lo2[1])
                         _oz = min(_hi1[2], _hi2[2]) - max(_lo1[2], _lo2[2])
                         if _ox > _tol and _oy > _tol and _oz > _tol:
-                            _clashes.append(f'{_c1}:{_n1}<->{_c2}:{_n2}')
-                            if len(_clashes) >= 5:
-                                break
-                    if len(_clashes) >= 5:
-                        break
-                if _clashes:
-                    errors.append(f'IFC_3D_CLASH: {p} has {len(_clashes)}+ hard 3D overlaps: {_clashes[:4]}')
+                            _clash_total += 1
+                            if len(_clashes) < 12:
+                                _cx = 0.5 * (max(_lo1[0], _lo2[0]) + min(_hi1[0], _hi2[0]))
+                                _cy = 0.5 * (max(_lo1[1], _lo2[1]) + min(_hi1[1], _hi2[1]))
+                                _cz = 0.5 * (max(_lo1[2], _lo2[2]) + min(_hi1[2], _hi2[2]))
+                                _ov_mm = int(round(min(_ox, _oy, _oz) * 1000))
+                                _clashes.append(f'{_c1}:{_n1}<->{_c2}:{_n2} (ov={_ov_mm}mm @ {_cx:.2f},{_cy:.2f},{_cz:.2f}m)')
+                if _clash_total:
+                    errors.append(f'IFC_3D_CLASH: {p} has {_clash_total} hard 3D overlaps: {_clashes[:10]}')
+
+                # 2) Generic MEP network connectivity check (250mm joint tolerance)
+                def _aabb_gap(a_lo, a_hi, b_lo, b_hi):
+                    dx = max(0.0, max(a_lo[0] - b_hi[0], b_lo[0] - a_hi[0]))
+                    dy = max(0.0, max(a_lo[1] - b_hi[1], b_lo[1] - a_hi[1]))
+                    dz = max(0.0, max(a_lo[2] - b_hi[2], b_lo[2] - a_hi[2]))
+                    return math.sqrt(dx * dx + dy * dy + dz * dz)
+
+                _joint_tol = 0.25  # 250mm
+                for _svc in ('IfcPipeSegment', 'IfcCableCarrierSegment', 'IfcCableSegment', 'IfcDuctSegment'):
+                    _seg_items = [it for it in _items if it[0] == _svc]
+                    if len(_seg_items) < 2:
+                        continue
+                    _n = len(_seg_items)
+                    _parent = list(range(_n))
+                    def _find(x):
+                        while _parent[x] != x:
+                            _parent[x] = _parent[_parent[x]]
+                            x = _parent[x]
+                        return x
+                    for _a in range(_n):
+                        for _b in range(_a + 1, _n):
+                            if _aabb_gap(_seg_items[_a][2], _seg_items[_a][3], _seg_items[_b][2], _seg_items[_b][3]) <= _joint_tol:
+                                _ra, _rb = _find(_a), _find(_b)
+                                if _ra != _rb:
+                                    _parent[_rb] = _ra
+                    _comps = {}
+                    for _a in range(_n):
+                        _comps.setdefault(_find(_a), []).append(_seg_items[_a])
+                    if len(_comps) > 1:
+                        _desc = []
+                        for _members in sorted(_comps.values(), key=len)[:4]:
+                            _m0 = _members[0]
+                            _mx = 0.5 * (_m0[2][0] + _m0[3][0])
+                            _my = 0.5 * (_m0[2][1] + _m0[3][1])
+                            _mz = 0.5 * (_m0[2][2] + _m0[3][2])
+                            _desc.append(f'size={len(_members)}({_m0[1]} @ {_mx:.2f},{_my:.2f},{_mz:.2f}m)')
+                        warnings.append(f'IFC_DISCONNECTED_NETWORK: {p} {_svc} has {len(_comps)} disconnected components: {_desc}')
+
+                # 3) Generic equipment-to-pipe/duct reach check (1.0m tolerance)
+                _equip_items = [it for it in _items if it[0] == 'IfcUnitaryEquipment']
+                _hyd_items = [it for it in _items if it[0] in ('IfcPipeSegment', 'IfcDuctSegment')]
+                if _equip_items and _hyd_items:
+                    _unreached = []
+                    for _eq in _equip_items:
+                        _dmin = min(_aabb_gap(_eq[2], _eq[3], _h[2], _h[3]) for _h in _hyd_items)
+                        if _dmin > 1.0:
+                            _ex = 0.5 * (_eq[2][0] + _eq[3][0])
+                            _ey = 0.5 * (_eq[2][1] + _eq[3][1])
+                            _unreached.append(f'{_eq[1]} (gap={_dmin:.2f}m @ {_ex:.2f},{_ey:.2f}m)')
+                    if _unreached:
+                        errors.append(f'IFC_UNREACHED_EQUIPMENT: {p} has {len(_unreached)} IfcUnitaryEquipment >1.0m from pipe/duct: {_unreached[:8]}')
             except Exception:
                 pass
         except ImportError:
