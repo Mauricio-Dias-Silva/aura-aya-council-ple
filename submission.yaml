@@ -19,7 +19,7 @@ install: >-
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
 serve: /opt/harness/venv/bin/python {src}/serve.py
 env:
-  COMPACT_AT_TOKENS: "160000"
+  COMPACT_AT_TOKENS: "120000"
   MAX_AGENT_TURNS: "100"
-  MODEL_TIMEOUT_SEC: "180"
+  MODEL_TIMEOUT_SEC: "360"
   REASONING_EFFORT: "medium"
