@@ -1316,7 +1316,12 @@ class Agent:
       except openai.APIStatusError as exc:
         if exc.status_code == 400 and await self.remedy(str(exc)):
           continue
-        if not (exc.status_code in (408, 409, 429) or exc.status_code >= 500):
+        _transient_403 = exc.status_code == 403 and "billing" in str(exc).lower()
+        if not (
+            exc.status_code in (408, 409, 429)
+            or exc.status_code >= 500
+            or _transient_403
+        ):
           raise
         failure = exc
       except StreamBadRequest as exc:
