@@ -125,6 +125,11 @@ def _audit_one(p, errors, warnings, checked):
             m = ifcopenshell.open(p)
             _ = len(list(m))
             try:
+                if len(m.by_type('IfcBuilding')) == 0:
+                    errors.append(f'IFC_MISSING_BUILDING: {p} contains 0 IfcBuilding entities')
+            except Exception:
+                pass
+            try:
                 import time as _t
                 import ifcopenshell.geom as _geom
                 _t0 = _t.monotonic()

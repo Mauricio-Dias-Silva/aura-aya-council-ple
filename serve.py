@@ -181,13 +181,14 @@ def time_phase_hint(
         "[PHASE: EMERGENCY_CLOSE — save all required deliverables NOW, run"
         " audit_deliverables, and provide your final summary immediately]",
     )
-  if ratio is not None and ratio >= 0.72:
+  if ratio is not None and ratio >= 0.65:
     return (
         "LOCK_AND_AUDIT",
-        "[PHASE: LOCK_AND_AUDIT — freeze design, verify G=1 via"
-        " audit_deliverables and verify_domain, and finalize outputs]",
+        "[PHASE: LOCK_AND_AUDIT — package submission.zip / all final output"
+        " files NOW, verify G=1 via audit_deliverables and verify_domain, and"
+        " finalize outputs]",
     )
-  if ratio is not None and ratio >= 0.50:
+  if ratio is not None and ratio >= 0.35:
     return (
         "SAVE_V1",
         "[PHASE: SAVE_V1 — ensure a valid, schema-complete v1 deliverable"
@@ -978,7 +979,7 @@ class Agent:
               ),
           })
           continue
-        if (visible(reply.text) or nudges >= 2) and gate_retries < 4:
+        if (visible(reply.text) or nudges >= 2) and gate_retries < 6:
           left = self.session.time_left()
           if left is None or left >= self.finish_margin + 120:
             try:
@@ -997,13 +998,36 @@ class Agent:
               gate_retries += 1
               nudges = 0
               await self.session.log(
-                  f"runtime_gate failed (retry {gate_retries}/4):"
+                  f"runtime_gate failed (retry {gate_retries}/6):"
                   f" {audit_report.get('errors')}"
               )
               self.messages.append({
                   "role": "user",
                   "content": runtime_gate.format_audit_repair_prompt(
                       audit_report
+                  ),
+              })
+              head = ""
+              continue
+            if (
+                audit_report is not None
+                and int(audit_report.get("non_empty_count") or 0) == 0
+                and (self.max_turns == 0 or turn < self.max_turns)
+            ):
+              gate_retries += 1
+              nudges = 0
+              await self.session.log(
+                  f"premature exit blocked (retry {gate_retries}/6):"
+                  " 0 non-empty deliverables on disk"
+              )
+              self.messages.append({
+                  "role": "user",
+                  "content": (
+                      "You stopped calling tools before writing ANY deliverable"
+                      " file to disk (0 non-empty files in output/). Do NOT"
+                      " narrate your next step without a tool call — call"
+                      " bash/read_file/write_file NOW to continue the task and"
+                      " save your required deliverables before finishing."
                   ),
               })
               head = ""
@@ -1055,11 +1079,11 @@ class Agent:
           footer += f"\n{hint}"
         self.messages[-1]["content"] += footer
       if (
-          not midflight_checked
-          and self.max_turns >= 40
-          and turn >= self.max_turns // 2
+          self.max_turns >= 40
+          and turn in (self.max_turns // 4, self.max_turns // 2)
       ):
-        midflight_checked = True
+        if turn == self.max_turns // 2:
+          midflight_checked = True
         try:
           mf_res = await self.session.exec(
               runtime_gate.build_runtime_audit_command(self.session.workdir),
@@ -1070,20 +1094,24 @@ class Agent:
           )
         except (taskbridge.TaskError, RuntimeError, ValueError):
           mf_report = None
-        if mf_report is not None and not mf_report.get("ok"):
+        if mf_report is not None and (
+            not mf_report.get("ok")
+            or int(mf_report.get("non_empty_count") or 0) == 0
+        ):
           await self.session.log(
               f"midflight_audit failed at turn {turn}/{self.max_turns}:"
-              f" {mf_report.get('errors')}"
+              f" errs={mf_report.get('errors')} non_empty={mf_report.get('non_empty_count')}"
           )
           self.messages[-1]["content"] += (
-              f"\n[MID-FLIGHT AUDIT FAILED AT TURN {turn}/{self.max_turns}:"
-              f" {(mf_report.get('errors') or [])[:3]} — write and execute"
-              f" your v1 deliverable into output/ NOW so you have"
-              f" {max(1, self.max_turns - turn)} turns left to verify and fix"
-              " errors!]"
+              f"\n[CHECKPOINT AT TURN {turn}/{self.max_turns}:"
+              f" non_empty={mf_report.get('non_empty_count')},"
+              f" errors={(mf_report.get('errors') or [])[:3]} — write and"
+              f" execute a valid v1 deliverable into output/ NOW so you have"
+              f" {max(1, self.max_turns - turn)} turns left to package,"
+              " verify, and fix errors!]"
           )
       if self.max_turns > 0 and turn >= self.max_turns:
-        if turn < self.max_turns + 8 and gate_retries < 4:
+        if turn < self.max_turns + 12 and gate_retries < 6:
           try:
             audit_res = await self.session.exec(
                 runtime_gate.build_runtime_audit_command(self.session.workdir),
@@ -1097,7 +1125,7 @@ class Agent:
           if audit_report is not None and not audit_report.get("ok"):
             gate_retries += 1
             await self.session.log(
-                f"turn-budget runtime_gate failed (retry {gate_retries}/4):"
+                f"turn-budget runtime_gate failed (retry {gate_retries}/6):"
                 f" {audit_report.get('errors')}"
             )
             self.messages.append({

@@ -134,6 +134,19 @@ class TestSchemaAndWiring(unittest.TestCase):
         serve.time_phase_hint(0.05, 18000, turn=25, max_turns=28)[0],
         "EMERGENCY_CLOSE",
     )
+    # Earlier SAVE_V1 (35%) and LOCK_AND_AUDIT (65%) packaging reminders:
+    self.assertEqual(
+        serve.time_phase_hint(0.05, 18000, turn=36, max_turns=100)[0], "SAVE_V1"
+    )
+    self.assertEqual(
+        serve.time_phase_hint(0.05, 18000, turn=66, max_turns=100)[0],
+        "LOCK_AND_AUDIT",
+    )
+
+  def test_ifc_missing_building_guard_present(self) -> None:
+    script = runtime_gate.build_runtime_audit_script("/tmp")
+    self.assertIn("IFC_MISSING_BUILDING", script)
+    self.assertIn("IfcBuilding", script)
 
 
 class TestRuntimeGate(unittest.TestCase):
