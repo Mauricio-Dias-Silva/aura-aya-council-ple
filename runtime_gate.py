@@ -120,13 +120,25 @@ def _audit_one(p, errors, warnings, checked):
         except Exception as e:
             errors.append(f'PY_SYNTAX_ERROR: {p} ({e})')
     elif low.endswith('.ifc'):
+        # Zero-dependency raw STEP text checks (work even when ifcopenshell is absent).
+        if sz <= 50 * 1024 * 1024:
+            try:
+                _raw_ifc = open(p, encoding='utf-8', errors='replace').read()
+                if not re.search(r'\bIFCBUILDING\s*\(', _raw_ifc, re.IGNORECASE):
+                    errors.append(f'IFC_MISSING_BUILDING: {p} contains 0 IfcBuilding entities')
+            except Exception as _re:
+                warnings.append(f'IFC_RAW_CHECK_WARN: {p} ({_re})')
         try:
             import ifcopenshell
             m = ifcopenshell.open(p)
             _ = len(list(m))
             try:
-                if len(m.by_type('IfcBuilding')) == 0:
-                    errors.append(f'IFC_MISSING_BUILDING: {p} contains 0 IfcBuilding entities')
+                import ifcopenshell.validate as _ifc_val
+                _vlog = _ifc_val.json_logger()
+                _ifc_val.validate(m, _vlog, express_rules=True)
+                if _vlog.statements:
+                    _msgs = [str(s.get('message', s))[:160] for s in _vlog.statements[:3]]
+                    errors.append(f'IFC_EXPRESS_INVALID: {p} has {len(_vlog.statements)} schema/EXPRESS violations: {_msgs}')
             except Exception:
                 pass
             try:

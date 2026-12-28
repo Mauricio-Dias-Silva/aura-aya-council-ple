@@ -146,7 +146,25 @@ class TestSchemaAndWiring(unittest.TestCase):
   def test_ifc_missing_building_guard_present(self) -> None:
     script = runtime_gate.build_runtime_audit_script("/tmp")
     self.assertIn("IFC_MISSING_BUILDING", script)
+    self.assertIn("IFC_EXPRESS_INVALID", script)
     self.assertIn("IfcBuilding", script)
+    with tempfile.TemporaryDirectory() as td:
+      sub = pathlib.Path(td) / "submission"
+      sub.mkdir(parents=True)
+      ifc = sub / "model.ifc"
+      ifc.write_text(
+          "ISO-10303-21;\nHEADER;\nENDSEC;\nDATA;\n#1=IFCPROJECT('id',$,'p',$,$,$,$,$,$);\nENDSEC;\nEND-ISO-10303-21;\n",
+          encoding="utf-8",
+      )
+      proc = _run_embedded_python(runtime_gate.build_runtime_audit_script(td))
+      self.assertEqual(proc.returncode, 1)
+      report = runtime_gate.parse_audit_output(proc.stdout)
+      self.assertIsNotNone(report)
+      self.assertFalse(report["ok"])
+      self.assertTrue(
+          any("IFC_MISSING_BUILDING" in e for e in report["errors"]),
+          report["errors"],
+      )
 
 
 class TestRuntimeGate(unittest.TestCase):
