@@ -1,0 +1,191 @@
+{
+  "item": "051",
+  "subject": "Block C spread-footing long-term settlement over the Stratum 2 CL clay",
+  "inputs": {
+    "consolidation_parameters": {
+      "Cc": {
+        "value": 0.28,
+        "unit": "-",
+        "source": "VMT-2025-0109-CON / GIR Table 5-1"
+      },
+      "Cr": {
+        "value": 0.045,
+        "unit": "-",
+        "source": "VMT-2025-0109-CON"
+      },
+      "e0": {
+        "value": 0.92,
+        "unit": "-",
+        "source": "VMT-2025-0109-CON"
+      },
+      "sigma0_psf": {
+        "value": 1850.0,
+        "unit": "psf",
+        "source": "VMT-2025-0109-CON / GIR Sec 8.1"
+      },
+      "sigmap_psf": {
+        "value": 1900.0,
+        "unit": "psf",
+        "source": "VMT-2025-0109-CON, Casagrande"
+      },
+      "OCR": {
+        "value": 1.027,
+        "unit": "-",
+        "source": "derived sigp/sigma0"
+      },
+      "H_ft": {
+        "value": 18.0,
+        "unit": "ft",
+        "source": "GIR Sec 4.3 / DBM Sec 9"
+      },
+      "dsig_psf": {
+        "value": 900.0,
+        "unit": "psf",
+        "source": "CB-GEO-007 Sheet 2 (Boussinesq/Newmark)"
+      },
+      "cv_cms2": {
+        "value": 0.00045,
+        "unit": "cm2/s",
+        "source": "VMT-2025-0109-CON, Taylor sqrt-t"
+      }
+    },
+    "tolerances": {
+      "total_in": {
+        "value": 1.0,
+        "unit": "in",
+        "source": "Spec 31 20 00 Art. 3.6.A"
+      },
+      "differential_in_over_30ft": {
+        "value": 0.5,
+        "unit": "in",
+        "source": "Spec 31 20 00 Art. 3.6.A"
+      }
+    }
+  },
+  "consolidation_settlement": {
+    "method_A_GIR_NC": {
+      "formula": "Sc = Cc*H/(1+e0)*log10((sig0+dsig)/sig0)",
+      "Sc_in": {
+        "value": 5.423,
+        "unit": "in"
+      },
+      "note": "GIR Sec. 8.1 simplified NC expression; valid for dsig > (sigp-sig0) ~ 50 psf"
+    },
+    "method_B_OCR_split": {
+      "Sc_recomp_in": {
+        "value": 0.059,
+        "unit": "in"
+      },
+      "Sc_virgin_in": {
+        "value": 5.058,
+        "unit": "in"
+      },
+      "Sc_total_in": {
+        "value": 5.117,
+        "unit": "in"
+      },
+      "note": "Recompression Cr (sig0->sigp) + virgin Cc (sigp->sig0+dsig)"
+    },
+    "GIR_Table_8-1_reproduction_in": {
+      "100": 0.72,
+      "300": 2.06,
+      "600": 3.84,
+      "1000": 5.91,
+      "1200": 6.84
+    },
+    "bracket_note": "GIR Table 8-1 gives 3.8 in at q=600 psf and 5.9 in at q=1000 psf; the 900 psf design value lies between and computes to 5.42 in."
+  },
+  "total_long_term_settlement": {
+    "immediate_EOR_in": {
+      "value": 0.9,
+      "unit": "in",
+      "source": "CB-GEO-007 Sheet 3 (Schmertmann, undrained Eu)"
+    },
+    "consolidation_NC_in": {
+      "value": 5.423,
+      "unit": "in"
+    },
+    "total_NC_in": {
+      "value": 6.323,
+      "unit": "in"
+    },
+    "total_OCR_in": {
+      "value": 6.017,
+      "unit": "in"
+    },
+    "utilisation_total_vs_1in": {
+      "value": 6.323,
+      "unit": "ratio"
+    },
+    "utilisation_consolidation_alone_vs_1in": {
+      "value": 5.423,
+      "unit": "ratio"
+    }
+  },
+  "differential_estimate": {
+    "note": "Illustrative estimate: consolidation assumed to scale with EOR immediate settlement. EOR must compute per-footing consolidation and differential.",
+    "Sc_F-C6_in": 5.423,
+    "Sc_F-C12_in": 4.218,
+    "diff_F-C6_vs_F-C12_in": 1.205,
+    "span_diag_ft": 35.8,
+    "allowed_diff_diag_in": 0.597,
+    "diff_F-C6_vs_F-C7_adj_in": 0.482,
+    "span_adj_ft": 26.0,
+    "allowed_diff_adj_in": 0.433
+  },
+  "time_rate": {
+    "cv_ft2_per_day": 0.04181,
+    "Hdr_ft": 9.0,
+    "drainage": "double (upper sand above, deep aquifer below)",
+    "monitoring_days": 196,
+    "Tv": 0.1012,
+    "degree_consolidation_pct": 35.9,
+    "t50_days": 381.7,
+    "t50_years": 1.05,
+    "t90_days": 1643.0,
+    "t90_years": 4.5
+  },
+  "monitoring": {
+    "baseline": "2025-12-12",
+    "latest": "2026-06-26",
+    "rounds": 15,
+    "MP-7_latest_in": 0.61,
+    "MP-12_latest_in": 0.31,
+    "latest_range_in": [
+      0.31,
+      0.61
+    ],
+    "increment_first3_avg_in": 0.03,
+    "increment_last3_avg_in": 0.063,
+    "rate_increasing": true,
+    "monitored_differential_MP7_MP12_in": 0.3,
+    "trend": "concave-down; rate not decreasing; no deceleration entered through 06/26/2026"
+  },
+  "findings_summary": {
+    "F1": "CB-GEO-007 Sheet 4 (Consolidation) states 'Not computed. Serviceability taken from the immediate settlement result on Sheet 3.' The long-term consolidation settlement of the Stratum 2 clay -- the component the GIR (Sec 8.1, 9.1) and DBM (Sec 7.3) explicitly require the EOR to compute and reconcile -- was not performed.",
+    "F2": "Independent recomputation with the project parameters gives primary consolidation Sc = 5.42 in (GIR Sec 8.1 NC expression) / 5.11 in (OCR-split). This alone exceeds the 1.0 in total tolerance by ~5.4x.",
+    "F3": "Adding the EOR's own immediate (Schmertmann) settlement of 0.90 in gives total long-term settlement ~6.3 in. Both the consolidation-alone and the total exceed the 1.0 in total tolerance.",
+    "F4": "Differential consolidation was also not computed. Illustrative estimate (consolidation scaling with the EOR immediate distribution) gives ~1.2 in diagonal (F-C6 vs F-C12, 35.8 ft) and ~0.48 in adjacent (F-C6 vs F-C7, 26 ft), both at/above the 0.5 in / 30 ft criterion. Per-footing consolidation is required from the EOR.",
+    "F5": "Monitoring 06/26/2026: 0.61 in (MP-7) to 0.31 in (MP-12), under partial construction load. Rate is increasing (avg increment 0.03 in/14d early -> 0.06 in/14d last 3 rounds); curve concave-down, no deceleration. Theoretical degree of consolidation at 196 days ~36%; t90 ~4.5 yr -- only a fraction of ultimate consolidation has occurred, matching the GIR 'several years' prediction.",
+    "F6": "Spec 31 20 00 Art. 3.6.B is triggered on the predicted-settlement basis: predicted settlement exceeds tolerance -> EOR notified in writing, no additional load applied until a written disposition is issued."
+  },
+  "disposition": "NOT VERIFIED (design review)",
+  "required_production": [
+    {
+      "what": "Revise CB-GEO-007 to compute the long-term 1-D consolidation settlement of the Stratum 2 CL clay under the Block C footing stress increases (primary consolidation Cc/Cr/e0/sigp/sig0/H and per-footing mid-clay dsig; secondary compression if warranted), add it to the immediate (Schmertmann) settlement, and reconcile total and differential settlement against Spec 31 20 00 Art. 3.6 (1.0 in total; 0.5 in over 30 ft differential).",
+      "who": "Gregory Nash, PE -- Engineer of Record, Calloway Braddock Structural Engineers"
+    },
+    {
+      "what": "Issue the written disposition required by Spec 31 20 00 Art. 3.6.B (predicted settlement exceeds tolerance) and evaluate/recommend a foundation remedy per GIR Sec. 9.1 (enlarge/combine footings to reduce dsig, convert to a mat, or adopt a deep-foundation/ground-improvement alternative). Given the ~5x exceedance, a mat or deep-foundation alternative is likely required.",
+      "who": "Gregory Nash, PE -- Engineer of Record, Calloway Braddock Structural Engineers"
+    },
+    {
+      "what": "Continue Block C settlement monitoring at the established 14-day frequency (or as directed), reporting round-to-round rate and any approach to the Art. 3.6 tolerances immediately.",
+      "who": "Rowan Bay Constructors (survey crew) -- Contractor; trend review by Rahul Nimkar, Geotechnical Reviewer"
+    },
+    {
+      "what": "Per Spec 31 20 00 Art. 3.6.B, apply no additional permanent construction loading to the Block C footings until the EOR's revised settlement analysis and written disposition are issued.",
+      "who": "Adrian Vance (Thelbridge) to hold; Rowan Bay Constructors to comply"
+    }
+  ]
+}

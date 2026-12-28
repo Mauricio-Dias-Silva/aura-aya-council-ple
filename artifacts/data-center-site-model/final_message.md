@@ -1,0 +1,1 @@
+Let me analyze the noise/screening geometry — this is the binding constraint for the generator yard.

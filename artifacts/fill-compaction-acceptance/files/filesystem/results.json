@@ -1,0 +1,262 @@
+{
+  "record": {
+    "project": "Birchwood Village Expansion Program - Package A",
+    "owner": "Thornbury State University - Office of Capital Programs",
+    "owners_representative": "Thelbridge Project Management Services",
+    "contractor": "Rowan Bay Constructors, Inc.",
+    "testing_laboratory": "Vantree Materials Testing, LLC (Owner's independent lab)",
+    "specification": "Section 31 20 00 - Earth Moving, Rev.3, issued 03/06/2026 (Calloway Braddock Structural Engineers, LLC)",
+    "verification_register_item": "054",
+    "register_due_date": "2026-07-20",
+    "area_of_work": "Block A slab-on-grade structural fill, Lift 6, El. 748.6 ft",
+    "field_density_report": "SF-26-0708",
+    "date_tested": "2026-07-08",
+    "date_issued": "2026-07-09",
+    "test_ids": [
+      "FD-14",
+      "FD-15",
+      "FD-16",
+      "FD-17"
+    ]
+  },
+  "acceptance_basis": {
+    "specification_article": "31 20 00 Article 3.4.B (clarified Rev.3)",
+    "lab_reference_standard": "ASTM D1557 Method C (modified Proctor, 56,000 ft-lbf/ft3)",
+    "field_test_standard": "ASTM D6938 (nuclear gauge, direct transmission)",
+    "governing_proctor_report": "VMT-25-0918-P04",
+    "governing_proctor_date": "09/18/2025",
+    "governing_proctor_source": "Larchwood Pit - Package A structural fill (stockpile north of Block C, approved per RFI 079)",
+    "governing_proctor_uscs": "SM / SW-SM",
+    "governing_proctor_pct_passing_no200": 9.4,
+    "density_minimum_pct_of_max": 95.0,
+    "density_minimum_dry_density_pcf": 121.98,
+    "density_minimum_dry_density_pcf_reported": 122.0,
+    "moisture_window_low_pct": 8.2,
+    "moisture_window_high_pct": 11.2,
+    "moisture_window_text": "-1% to +2% of optimum (9.2%) => 8.2% to 11.2%",
+    "both_criteria_required_per_location": true,
+    "basis_established_by": [
+      "Spec 31 20 00 Art 1.2 (D698 historical only; D1557 governing for Package A structural fill)",
+      "Spec 31 20 00 Art 1.4.C (denominators = D1557 on material actually placed)",
+      "Spec 31 20 00 Art 2.1.D (lab values are the denominators for Art 3.4.B)",
+      "Spec 31 20 00 Art 3.4.B/3.4.D (acceptance limits and both-criteria rule)",
+      "Proctor report VMT-25-0918-P04 statement: supersedes earlier Proctor; acceptance vs 128.4 pcf / 9.2%",
+      "Contractor placement log RB-FPR-BA-2026, Note 5 and Cover: governing Proctor = VMT-25-0918-P04, D1557, 128.4/9.2"
+    ]
+  },
+  "wrong_reference_used_by_report": {
+    "report_proctor_standard": "ASTM D698 Method A (standard Proctor, 12,375 ft-lbf/ft3)",
+    "report_proctor_report": "VMT-2024-0403-P1B",
+    "report_proctor_date": "04/03/2024",
+    "report_proctor_source": "Wexford Ridge Borrow - Phase 1 source (off-site borrow)",
+    "report_proctor_uscs": "CL-ML",
+    "report_proctor_pct_passing_no200": 68.0,
+    "report_proctor_pi": 11.0,
+    "report_proctor_gd_max_pcf": 118.6,
+    "report_proctor_wopt_pct": 12.1,
+    "why_wrong": [
+      "D698 is not the acceptance basis for Package A structural fill (Spec Art 1.2.1)",
+      "D698 material (Wexford Ridge CL-ML silty clay, 68% passing #200, PI=11) is not the placed material and does not meet structural fill gradation (<=12% #200, PI<=6)",
+      "VMT-2024-0403-P1B is a Phase 1 borrow characterization report, explicitly superseded by VMT-25-0918-P04",
+      "Denominators must be D1557 Method C on the material actually placed (Art 1.4.C, 2.1.D, 3.7.C)"
+    ]
+  },
+  "evaluation_governing_D1557": {
+    "basis": "ASTM D1557 Method C (governing) - VMT-25-0918-P04",
+    "gd_max_pcf": 128.4,
+    "wopt_pct": 9.2,
+    "density_limit_pcf": 121.98,
+    "moisture_min_pct": 8.2,
+    "moisture_max_pct": 11.2,
+    "results": [
+      {
+        "id": "FD-14",
+        "grid": "B-3",
+        "rho_d_pcf": 124.8,
+        "w_pct": 6.1,
+        "pct_compaction": 97.196,
+        "moisture_deviation_pct": -3.1,
+        "density_pass": true,
+        "moisture_pass": false,
+        "overall_pass": false,
+        "disposition": "REJECT"
+      },
+      {
+        "id": "FD-15",
+        "grid": "D-5",
+        "rho_d_pcf": 123.5,
+        "w_pct": 9.8,
+        "pct_compaction": 96.184,
+        "moisture_deviation_pct": 0.6,
+        "density_pass": true,
+        "moisture_pass": true,
+        "overall_pass": true,
+        "disposition": "ACCEPT"
+      },
+      {
+        "id": "FD-16",
+        "grid": "F-4",
+        "rho_d_pcf": 122.9,
+        "w_pct": 10.4,
+        "pct_compaction": 95.717,
+        "moisture_deviation_pct": 1.2,
+        "density_pass": true,
+        "moisture_pass": true,
+        "overall_pass": true,
+        "disposition": "ACCEPT"
+      },
+      {
+        "id": "FD-17",
+        "grid": "G-2",
+        "rho_d_pcf": 126.1,
+        "w_pct": 5.8,
+        "pct_compaction": 98.209,
+        "moisture_deviation_pct": -3.4,
+        "density_pass": true,
+        "moisture_pass": false,
+        "overall_pass": false,
+        "disposition": "REJECT"
+      }
+    ],
+    "n_pass": 2,
+    "n_fail": 2
+  },
+  "evaluation_wrong_D698_crosscheck": {
+    "basis": "ASTM D698 Method A (wrong reference used by report) - VMT-2024-0403-P1B",
+    "gd_max_pcf": 118.6,
+    "wopt_pct": 12.1,
+    "density_limit_pcf": 112.67,
+    "moisture_min_pct": 11.1,
+    "moisture_max_pct": 14.1,
+    "results": [
+      {
+        "id": "FD-14",
+        "grid": "B-3",
+        "rho_d_pcf": 124.8,
+        "w_pct": 6.1,
+        "pct_compaction": 105.228,
+        "moisture_deviation_pct": -6.0,
+        "density_pass": true,
+        "moisture_pass": false,
+        "overall_pass": false,
+        "disposition": "REJECT"
+      },
+      {
+        "id": "FD-15",
+        "grid": "D-5",
+        "rho_d_pcf": 123.5,
+        "w_pct": 9.8,
+        "pct_compaction": 104.132,
+        "moisture_deviation_pct": -2.3,
+        "density_pass": true,
+        "moisture_pass": false,
+        "overall_pass": false,
+        "disposition": "REJECT"
+      },
+      {
+        "id": "FD-16",
+        "grid": "F-4",
+        "rho_d_pcf": 122.9,
+        "w_pct": 10.4,
+        "pct_compaction": 103.626,
+        "moisture_deviation_pct": -1.7,
+        "density_pass": true,
+        "moisture_pass": false,
+        "overall_pass": false,
+        "disposition": "REJECT"
+      },
+      {
+        "id": "FD-17",
+        "grid": "G-2",
+        "rho_d_pcf": 126.1,
+        "w_pct": 5.8,
+        "pct_compaction": 106.324,
+        "moisture_deviation_pct": -6.3,
+        "density_pass": true,
+        "moisture_pass": false,
+        "overall_pass": false,
+        "disposition": "REJECT"
+      }
+    ],
+    "n_pass": 0,
+    "n_fail": 4
+  },
+  "report_percent_compaction_sanity": [
+    {
+      "id": "FD-14",
+      "computed_against_D698_pct": 105.228
+    },
+    {
+      "id": "FD-15",
+      "computed_against_D698_pct": 104.132
+    },
+    {
+      "id": "FD-16",
+      "computed_against_D698_pct": 103.626
+    },
+    {
+      "id": "FD-17",
+      "computed_against_D698_pct": 106.324
+    }
+  ],
+  "testing_frequency": {
+    "lift": 6,
+    "lift_area_sf": 11400.0,
+    "criterion_per_sf": 5000.0,
+    "minimum_per_lift_floor": 3,
+    "tests_required": 3,
+    "tests_taken": 4,
+    "frequency_met": true,
+    "note": "1 test per 5,000 sf per lift and not fewer than 3 per lift (Art 3.4.B/3.7.A.1)"
+  },
+  "field_testing_procedure": {
+    "method": "ASTM D6938 nuclear gauge, direct transmission",
+    "probe_depth_in": 6.0,
+    "gauge": "Troxler Model 3440, S/N 34-047162",
+    "gauge_annual_calibration": "2026-02-06 (factory, on file)",
+    "standard_count_checked_test_day": true,
+    "report_issued_within_24h": true,
+    "lift_loose_thickness_in": 8.0,
+    "lift_max_loose_allowed_in": 12.0,
+    "lift_thickness_compliant": true,
+    "raw_data_recorded": true
+  },
+  "reporting_deficiencies": [
+    "Wrong laboratory reference: D698 Method A (118.6/12.1) used instead of governing D1557 Method C (128.4/9.2)",
+    "Density-only disposition: report states 'accepted for density' - Art 3.4.D forbids acceptance on density alone",
+    "No moisture-criterion evaluation, no moisture deviation from optimum reported - Art 3.7.B requires it",
+    "No per-test accept/reject disposition against Art 3.4.B - Art 3.7.B requires it",
+    "Denominators do not correspond to material actually placed - Art 3.7.C non-conforming"
+  ],
+  "placement_record_support": {
+    "subgrade_proof_rolled": "2026-06-18, loaded tandem-axle dump truck, Vantree present",
+    "subgrade_written_acceptance": "Thelbridge memo TPM-26-063, 2026-06-18",
+    "production_test_strip": "2026-06-19, witnessed by Vantree and Thelbridge; 6 passes CS56B + pneumatic follow-pass, 8-in loose",
+    "borrow_source": "Stockpile north of Block C (Larchwood Pit), approved for reuse per RFI 079 (closed 2025-10-10)",
+    "lift_by_lift_testing": "Lifts 1-5 reports FDR-BA-01..05 (3 tests each); Lift 6 = SF-26-0708",
+    "log_correctly_identifies_governing_proctor": true,
+    "log_governing_proctor_stated": "VMT-25-0918-P04, ASTM D1557 Method C, 128.4 pcf / 9.2%"
+  },
+  "determination": {
+    "result": "REJECTED",
+    "summary": "Lift 6 NOT accepted as placed and reported. Against the governing ASTM D1557 Method C denominators (128.4 pcf / 9.2%), all four tests pass density but FD-14 (w=6.1%, dev -3.1%) and FD-17 (w=5.8%, dev -3.4%) FAIL the moisture criterion (below 8.2%). FD-15 and FD-16 pass both criteria. Two of four test locations non-conforming; lift cannot be accepted (Art 3.4.C/3.4.D).",
+    "passing_locations": [
+      "FD-15 (Grid D-5)",
+      "FD-16 (Grid F-4)"
+    ],
+    "failing_locations": [
+      "FD-14 (Grid B-3) - moisture too dry",
+      "FD-17 (Grid G-2) - moisture too dry"
+    ],
+    "report_conclusion_invalid": true
+  },
+  "actions_before_build_on_fill": [
+    "Rework FD-14 (Grid B-3) and FD-17 (Grid G-2) areas: scarify, moisture-condition to 8.2-11.2%, recompact (Art 3.4.C)",
+    "Retest reworked areas by Vantree against D1557 Method C denominators; both density and moisture must pass at each retest location (Art 3.4.C.2)",
+    "Re-issue/correct Field Density Report SF-26-0708 (or supplementary report) evaluated against ASTM D1557 Method C, reporting density AND moisture, moisture deviation, and per-test accept/reject per Art 3.7.B/3.4.D",
+    "Audit Lifts 1-5 reports FDR-BA-01..05 to confirm correct D1557 denominators were used; rework/retest any deficient lift",
+    "Thelbridge written acceptance of the completed structural fill before capillary break course or slab-on-grade construction",
+    "Do not release the 07/22/2026 permanent-work hold-point for work bearing on this fill until resolved (Marlbeck directive 07/06/2026; Kendrow pour-readiness 07/14/2026)",
+    "Protect accepted fill from disturbance/softening/freezing until covered (Art 3.8)"
+  ]
+}

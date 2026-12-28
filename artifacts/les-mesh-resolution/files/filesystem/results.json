@@ -1,0 +1,141 @@
+{
+  "project": "CFDME-2025-041 Ocotillo WUI Wildfire Phase 1",
+  "subject": "Resolution-basis reconciliation note (peer-review Item 4)",
+  "units": "SI",
+  "fire_source": {
+    "Q_MW": 30.1,
+    "Q_W": 30100000.0,
+    "segment_m": 3.0,
+    "byram_I_kWm": 10040.0,
+    "Q_check_MW": 30.12
+  },
+  "constants": {
+    "g": 9.81,
+    "cp": 1005.0,
+    "R_dry": 287.05,
+    "p0_sea_Pa": 101325.0
+  },
+  "dx_fine_m": 0.5,
+  "band": {
+    "low": 5.0,
+    "high": 10.0
+  },
+  "Dstar_cases": {
+    "A_report_standard_atm_20C_sealevel": {
+      "label": "Report / scoping basis (standard ref atmosphere, 20 C, sea level)",
+      "rho_inf": 1.204,
+      "T_inf_K": 293.15,
+      "p_Pa": 101315.0,
+      "Dstar_m": 3.7423,
+      "Dstar_on_file_m": 3.76,
+      "Dstar_dx": 7.485,
+      "Dstar_dx_reported": 7.5,
+      "verdict": "IN BAND [5,10]"
+    },
+    "B_site_750m_35C": {
+      "label": "Site conditions (Avra Valley, ~750 m, 35 C)",
+      "rho_inf": 1.0472,
+      "T_inf_K": 308.15,
+      "p_Pa": 92633.8,
+      "Dstar_m": 3.8788,
+      "Dstar_dx": 7.758,
+      "verdict": "IN BAND [5,10]"
+    },
+    "B_site_750m_42C_Tcancels": {
+      "label": "Site conditions (~750 m, 42 C) -- T cancels at fixed p",
+      "rho_inf": 1.024,
+      "T_inf_K": 315.15,
+      "p_Pa": 92633.8,
+      "Dstar_m": 3.8788,
+      "Dstar_dx": 7.758,
+      "verdict": "IN BAND [5,10]"
+    },
+    "C_sealevel_35C_Tcancels": {
+      "label": "Sea-level pressure, production-run T (35 C) -- T cancels",
+      "rho_inf": 1.1455,
+      "T_inf_K": 308.15,
+      "p_Pa": 101325.0,
+      "Dstar_m": 3.7422,
+      "Dstar_dx": 7.484,
+      "verdict": "IN BAND [5,10]"
+    },
+    "D_naive_rho1p2_T35C_inconsistent": {
+      "label": "Naive inconsistent (rho=1.2 nominal with T=35 C, not ideal-gas consistent)",
+      "rho_inf": 1.2,
+      "T_inf_K": 308.15,
+      "p_Pa_implicit": 106145.3,
+      "Dstar_m": 3.6732,
+      "Dstar_dx": 7.346,
+      "verdict": "IN BAND [5,10]"
+    },
+    "E_inherited_DWA_highaltitude": {
+      "label": "Inherited DWA parent (p=26.5 kPa, T=223 K, rho=0.4) -- does NOT represent site",
+      "rho_inf": 0.414,
+      "T_inf_K": 223.0,
+      "p_Pa": 26500.0,
+      "Dstar_m": 6.399,
+      "Dstar_dx": 12.798,
+      "verdict": "ABOVE BAND (over-resolved/wasteful, still adequate)"
+    }
+  },
+  "ideal_gas_cancellation": {
+    "statement": "At fixed pressure, rho_inf*T_inf = p/R_dry = const, so D* is independent of T_inf; only pressure (elevation) moves D*, as p^(-2/5).",
+    "Dstar_scales_as": "p^(-2/5)",
+    "site_vs_sealevel_pressure_ratio": 0.9142,
+    "Dstar_ratio_site_vs_ref": 1.0365,
+    "index_delta_site_vs_ref": 0.273
+  },
+  "pope": {
+    "fraction": 0.84,
+    "threshold": 0.8,
+    "pass": true,
+    "probe_location": "plume axis, 0.75 D* above source top surface",
+    "probe_z_m": 2.907,
+    "source_top_z_m": 0.1,
+    "inside_indexed_region": true,
+    "averaging_window_puffing_cycles": 20,
+    "averaging_window_ok": true,
+    "provenance": "separate fluid-only LES 3-grid study (domain top z=60 m, single fireRefinementZone, no conjugate solid regions); NOT the production run",
+    "report_omits_window_length": true
+  },
+  "puffing": {
+    "f_correlation_Hz": 0.775,
+    "f_reported_Hz": 0.87,
+    "f_study_Hz": 0.87,
+    "period_study_s": 1.15
+  },
+  "froude": {
+    "D_char_m": 3.0,
+    "sqrt_gD_m_per_s": 5.425,
+    "Fr_5": 0.922,
+    "Fr_8": 1.475,
+    "Fr_12": 2.212
+  },
+  "facts": {
+    "figures_location_report": "Appendix C (not the Verification body Sec 6)",
+    "three_grid_table_location": "Verification body Sec 6.1 (should be sensitivity appendix per QA Sec 6)",
+    "pope_provenance": "separate fluid-only LES 3-grid study (domain top z=60 m, single fireRefinementZone, no conjugate solid regions); NOT the production run",
+    "production_run_status": "log.solve_20251009_attempt3: fireFoam forced to steady SIMPLE, RANS k-epsilon 'bring-up device'; stalled in a limit cycle, never reached LES; production LES scheduled Sprint 2 2025-10-20 (not on file)",
+    "snappy_pope_note": "log.snappyHexMesh: 'Pope resolved-TKE check to be confirmed post-solve on the same fine grid'",
+    "ambit_basis_stated": "scoping memo Sec 5.1: 'standard reference-atmosphere conditions (rho=1.204, cp=1.005, T=293.15 K)'",
+    "site_design_ambient_C": "35-42",
+    "site_elevation_m": 750.0,
+    "qa_either_alone": "QA VS rev3 Sec 5: 'Both are preferred; either alone is acceptable.'",
+    "qa_both_for_ahj": "QA VS rev3 Sec 5: 'Meeting both is preferred and is the default expectation for deliverables prepared for AHJ or life-safety end use.'",
+    "report_scope": "thermal analysis only; fire-resistance rating explicitly out of scope, certified separately by Ironwood (report Sec 1.3, 4.2, 9.2)",
+    "marguerite_scoping_concurrence": "Marguerite Falk PE concurred the scoping memo (D*=3.76 m, dx=0.5 m, D*/dx=7.5) on 10/08/2025"
+  },
+  "resolution_index_summary": {
+    "index_for_result_report_rests_on": 7.48,
+    "index_reported": 7.5,
+    "cell_size_m": 0.5,
+    "plume_length_scale_m": 3.76,
+    "band": [
+      5.0,
+      10.0
+    ],
+    "band_met": true,
+    "site_conditions_index": 7.76,
+    "site_conditions_band_met": true
+  }
+}

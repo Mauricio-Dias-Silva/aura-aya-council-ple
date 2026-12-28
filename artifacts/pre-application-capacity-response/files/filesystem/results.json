@@ -1,0 +1,171 @@
+{
+  "meta": {
+    "model": "calc_model.py",
+    "feeder": "ALN-108",
+    "substation": "Elderpine",
+    "nominal_voltage_kv": 13.2,
+    "der_category": "Pure Generation",
+    "records_as_of": "2025-07-14",
+    "request_date": "2025-07-02",
+    "requester": "Northline Renewables LLC",
+    "generated": "2026-12-27"
+  },
+  "published_baseline": {
+    "source": "HCM-2024-Q2 (Feeder Hosting Capacity Map)",
+    "publication_date": "2024-05-15",
+    "last_study_date": "2024-04",
+    "published_available_capacity_mw_ac": 3.0,
+    "applicability_note": "Published values do not reflect interconnection queue activity recorded after the publication date; the active-queue register maintained by the DER Program Office is the record of that activity. A pre-application capacity response is prepared against the published value as adjusted for queue entries added since publication."
+  },
+  "interim_study": {
+    "document": "PLN-ALN-108-2024-10",
+    "date": "2024-10-15",
+    "baseline_mw_ac": 3.0,
+    "netted_entries_mw_ac": 1.2,
+    "interim_figure_mw_ac": 1.8,
+    "reissue_trigger": "Study \u00a75 states it should be reissued or superseded if any further queue activity on Feeder ALN-108 arises before the next quarterly map refresh.",
+    "reissued": false
+  },
+  "active_queue_aln108": [
+    {
+      "project_id": "PXA-2023-0894",
+      "customer": "Ravenford Data Services",
+      "site": "Ravenford Campus Rooftop PV",
+      "capacity_mw_ac": 1.1,
+      "queue_date": "2023-11-20",
+      "status": "ISA executed",
+      "relative_to_map_publication": "before"
+    },
+    {
+      "project_id": "PXA-2024-0091",
+      "customer": "Fenwyn Industries Corp",
+      "site": "Fenwyn Facility 3 Array",
+      "capacity_mw_ac": 0.69,
+      "queue_date": "2024-04-03",
+      "status": "construction",
+      "relative_to_map_publication": "before"
+    },
+    {
+      "project_id": "PXA-2024-0231",
+      "customer": "Grantwyck Solar LLC",
+      "site": "Grantwyck ALN-108 Field Solar",
+      "capacity_mw_ac": 1.2,
+      "queue_date": "2024-09-18",
+      "status": "system impact study",
+      "relative_to_map_publication": "after"
+    },
+    {
+      "project_id": "PXA-2025-0044",
+      "customer": "Cindermere Renewables LLC",
+      "site": "Cindermere Feeder Site A",
+      "capacity_mw_ac": 1.0,
+      "queue_date": "2025-02-06",
+      "status": "technical screening",
+      "relative_to_map_publication": "after"
+    }
+  ],
+  "capacity_calculation": {
+    "method": "straight-line nameplate netting (per PLN-ALN-108-2024-10 \u00a74)",
+    "published_available_capacity_mw_ac": 3.0,
+    "pre_publication_entries": [
+      {
+        "project_id": "PXA-2023-0894",
+        "capacity_mw_ac": 1.1,
+        "queue_date": "2023-11-20"
+      },
+      {
+        "project_id": "PXA-2024-0091",
+        "capacity_mw_ac": 0.69,
+        "queue_date": "2024-04-03"
+      }
+    ],
+    "pre_publication_total_mw_ac": 1.79,
+    "pre_publication_note": "Already reflected in the 3.0 MW published baseline; not re-netted.",
+    "post_publication_entries": [
+      {
+        "project_id": "PXA-2024-0231",
+        "capacity_mw_ac": 1.2,
+        "queue_date": "2024-09-18",
+        "status": "system impact study",
+        "netted_in_interim_study": true
+      },
+      {
+        "project_id": "PXA-2025-0044",
+        "capacity_mw_ac": 1.0,
+        "queue_date": "2025-02-06",
+        "status": "technical screening",
+        "netted_in_interim_study": false
+      }
+    ],
+    "post_publication_total_mw_ac": 2.2,
+    "post_interim_entries": [
+      {
+        "project_id": "PXA-2025-0044",
+        "capacity_mw_ac": 1.0,
+        "queue_date": "2025-02-06",
+        "status": "technical screening"
+      }
+    ],
+    "post_interim_total_mw_ac": 1.0,
+    "interim_study_figure_mw_ac": 1.8,
+    "current_available_capacity_mw_ac": 0.8,
+    "calculation": "3.0 - 2.2 = 0.8 MW",
+    "stepwise": "3.0 (published) - 1.2 (PXA-2024-0231, interim study) = 1.8; 1.8 - 1.0 (PXA-2025-0044, post-interim) = 0.8 MW"
+  },
+  "determination": {
+    "request": {
+      "requester": "Northline Renewables LLC",
+      "contact": "Peter Ashford, Director of Project Development",
+      "project_name": "Elderpine Solar I",
+      "requested_capacity_mw_ac": 3.0,
+      "requested_dc_mw": 3.9,
+      "der_category": "Pure generation",
+      "interconnection_type": "Front-of-the-meter, export-only",
+      "request_date": "2025-07-02"
+    },
+    "published_figure_cited_by_requester_mw_ac": 3.0,
+    "current_available_capacity_mw_ac": 0.8,
+    "can_confirm_requested_capacity": false,
+    "shortfall_mw_ac": 2.2,
+    "call": "CANNOT CONFIRM 3.0 MW. The published 3.0 MW figure is not current. After netting post-publication queue entries totalling 2.2 MW, available capacity is 0.8 MW. A 3 MW project exceeds available headroom.",
+    "basis": [
+      "HCM-2024-Q2 applicability note: responses adjust the published value for queue entries added since publication.",
+      "PLN-ALN-108-2024-10 (10/15/2024) \u00a74: interim figure 3.0 - 1.2 = 1.8 MW.",
+      "Active Queue Report (07/14/2025): PXA-2025-0044 (1.0 MW) queued 02/06/2025, post-dating the interim study.",
+      "No ALN-108 entries withdrawn, on hold, or in-service (verified against On-Hold Queue, Withdrawal Log, Existing DER Register)."
+    ]
+  },
+  "follow_up_required": [
+    {
+      "item": "Reissue or supersede PLN-ALN-108-2024-10",
+      "reason": "Interim study \u00a75 requires reissue on further queue activity; PXA-2025-0044 post-dates it.",
+      "owner": "Distribution Planning (June Halloway)"
+    },
+    {
+      "item": "Request priority HCM refresh for ALN-108",
+      "reason": "RegAffairs Tasking Memo \u00a73.7; HCM refresh-prioritization criteria (pending queue, capacity relative to headroom, pure-generation weighting).",
+      "owner": "Distribution Planning (June Halloway)"
+    },
+    {
+      "item": "Schedule full feeder-level planning study for ALN-108",
+      "reason": "PLN-ALN-108-2024-10 \u00a75 recommendation; 0.8 MW is straight-line netting, not a full re-study.",
+      "owner": "DER Planning Group (Ivo Grantham) / Distribution Planning (June Halloway)"
+    },
+    {
+      "item": "Offer pre-application dialogue meeting",
+      "reason": "Requested by Northline; advise on 0.8 MW limit, alternative feeders, and formal application path.",
+      "owner": "DER Program Office"
+    }
+  ],
+  "case_tracking": {
+    "system": "OpenProject \u2014 DER Program Backlog Review (project id 3)",
+    "work_package_id": 44,
+    "subject": "Respond to the Feeder ALN-108 pre-application request",
+    "assignee": "June Halloway",
+    "start_date": "2025-07-02",
+    "due_date": "2025-08-15",
+    "status_before": "New",
+    "status_after": "Closed",
+    "disposition": "Response issued; 3.0 MW cannot be confirmed; 0.8 MW available; interim study reissue and HCM refresh flagged."
+  }
+}

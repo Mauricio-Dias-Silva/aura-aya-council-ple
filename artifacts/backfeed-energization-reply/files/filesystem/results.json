@@ -1,0 +1,170 @@
+{
+  "units_note": "All dates are ISO calendar dates (YYYY-MM-DD). Day counts are calendar days.",
+  "site": {
+    "site_name": "Halbray Field Solar Site 3",
+    "application": "PXA-2024-0002",
+    "customer": "Halbray Community Solar LP",
+    "customer_contact": "Imogen Strathe, Project Manager",
+    "site_address": "6120 Halbray Road, Kelloway Township, Alleron 07KT",
+    "nameplate_kw_ac": 2300,
+    "nameplate_mw_ac": 2.3,
+    "feeder": "ALN-159",
+    "class_under_DIS01": "Medium-scale (1 MW-5 MW) -> Table 5-1 Category 3",
+    "contractor_permit_holder": "Tamsworth Electrical Constructors Inc.",
+    "contractor_license": "Alleron Electrical Contractor Lic. #EC-11847",
+    "permit_number": "EP-25-0418",
+    "ahj": "Kelloway Township Building Department (Graham Telford, Electrical Inspector)",
+    "permit_adopted_code": "NFPA 70, National Electrical Code, 2023 edition (Township Ordinance 2024-03)",
+    "permit_scope": "2.3 MW ac ground-mounted PV system: four inverter skids, the ac collection system, a 2,500 kVA pad-mounted step-up transformer and its 13.2 kV interconnection",
+    "permit_energization_clause": "No permitted work shall be energized before final approval.",
+    "isa_number": "ISA-Halbray-Field-Site-3",
+    "isa_pre_pto_backfeed_term": "On the interconnection customer's written request, the Company may energize the customer's facilities from the feeder for construction and commissioning power before permission to operate. During a backfeed the generating facility stays disabled and does not operate in parallel; parallel operation begins only with the Company's written permission to operate. Distribution Operations performs the switching for a backfeed under its own switching order.",
+    "inverters": {
+      "NG-XT-225": 8,
+      "NG-XT-125": 4
+    },
+    "inverter_total_kw_check": 2300,
+    "cel_edition": "CEL-2025-Q2 (published 04/30/2025; supersedes CEL-2024-Q4)"
+  },
+  "request": {
+    "request_date": "2025-07-09",
+    "requested_backfeed_date": "2025-07-29",
+    "what_is_energized": "the site's step-up transformer and its ac collection system from feeder ALN-159",
+    "purpose": "so that the contractor can run the inverters' pre-start checks on utility power",
+    "inverters_disabled_during_backfeed": true,
+    "no_parallel_before_pto": true,
+    "construction_complete": "2025-07-03",
+    "ahj_inspection_booked": "2025-07-24"
+  },
+  "checklist": [
+    {
+      "item": "Interconnection Service Agreement",
+      "basis": "ISA-Halbray-Field-Site-3",
+      "status": "Executed 11/18/2024",
+      "blocks_backfeed": false,
+      "under_separate_review": false
+    },
+    {
+      "item": "Utility RTU installed and end-to-end point-to-point test",
+      "basis": "TCS-02 \u00a73.6",
+      "status": "Accepted by SCADA/EMS Engineering (Marcus Deele), 07/02/2025",
+      "blocks_backfeed": false,
+      "under_separate_review": true
+    },
+    {
+      "item": "POI recloser settings and protection coordination study",
+      "basis": "DPS-07 \u00a75.1",
+      "status": "Issued by Distribution Protection Engineering (N. Achterberg, P.E.), 06/16/2025",
+      "blocks_backfeed": false,
+      "under_separate_review": true
+    },
+    {
+      "item": "POI recloser site acceptance, items 1 to 7",
+      "basis": "DPS-07 \u00a76.2",
+      "status": "Complete and accepted in writing by Distribution Protection Engineering (N. Achterberg, P.E.), 07/07/2025",
+      "blocks_backfeed": false,
+      "under_separate_review": true
+    },
+    {
+      "item": "Revenue meter RM-0002",
+      "basis": "ISA",
+      "status": "Set by Alleniom Metering, 07/08/2025",
+      "blocks_backfeed": false,
+      "under_separate_review": false
+    },
+    {
+      "item": "Inverter CEL check",
+      "basis": "ENG-PRC-014 \u00a74.1",
+      "status": "NG-XT-225 (8) and NG-XT-125 (4) located in the body of CEL-2025-Q2",
+      "blocks_backfeed": false,
+      "under_separate_review": false
+    },
+    {
+      "item": "Witness test determination",
+      "basis": "ENG-PRC-014 \u00a74.1",
+      "status": "At the permission-to-operate request (PTO gate, not a backfeed gate)",
+      "blocks_backfeed": false,
+      "under_separate_review": false,
+      "note": "Witness test / waiver is a PTO prerequisite (ENG-PRC-014 \u00a71); backfeed keeps inverters disabled, so it is not a backfeed condition."
+    },
+    {
+      "item": "Pre-PTO backfeed",
+      "basis": "ISA pre-PTO backfeed term",
+      "status": "Requested by customer 07/09/2025 for 07/29/2025; switching by Distribution Operations",
+      "blocks_backfeed": false,
+      "under_separate_review": false
+    },
+    {
+      "item": "AHJ final inspection",
+      "basis": "Permit EP-25-0418",
+      "status": "Booked for 07/24/2025 (NOT complete as of 07/14/2025)",
+      "blocks_backfeed": true,
+      "under_separate_review": false,
+      "note": "Permit states: 'No permitted work shall be energized before final approval.' The backfeed energizes permitted work (step-up transformer + ac collection, within permit scope)."
+    },
+    {
+      "item": "SOC confirmation of live telemetry",
+      "basis": "TCS-02 \u00a75",
+      "status": "At the permission-to-operate request (PTO gate, not a backfeed gate)",
+      "blocks_backfeed": false,
+      "under_separate_review": false,
+      "note": "TCS-02 \u00a75: live telemetry is a condition of PTO, confirmed by SOC Shift Supervisor at PTO; not required for backfeed."
+    }
+  ],
+  "under_separate_review": [
+    "Site RTU and POI recloser (SCADA/EMS Engineering and Distribution Protection Engineering - accepted)",
+    "Recloser settings and protection coordination study (Distribution Protection Engineering - issued, kept outside these records)",
+    "Backfeed switching (Distribution Operations - under its own switching order)",
+    "Site queue position (Meera Vellanki - weekly queue reports)",
+    "System impact study and its conditions (Interconnection Studies - kept outside these records)"
+  ],
+  "determination": {
+    "as_of_date": "2025-07-14",
+    "question": "Can Alleniom energize Halbray Field Solar Site 3 (PXA-2024-0002) on 07/29/2025 for its pre-PTO backfeed from feeder ALN-159?",
+    "plain_answer": "As the record stands on 07/14/2025, Alleniom cannot yet confirm 07/29/2025. The backfeed is supportable on its merits, and nothing on the utility/program side in these records stands in the way; but one item on the record does: the Kelloway Township final electrical inspection and final approval under permit EP-25-0418, which is booked for 07/24/2025 and not yet complete. 07/29/2025 is achievable if that inspection passes and the Building Department issues final approval before the date.",
+    "can_confirm_now": false,
+    "achievable_if_approved": true,
+    "days_asof_to_requested": 15,
+    "days_inspection_to_requested": 5,
+    "blocker": {
+      "what": "Kelloway Township final electrical inspection and final approval under permit EP-25-0418",
+      "rests_on": "Permit EP-25-0418, issued 05/12/2025 by the Kelloway Township Building Department, which expressly states: 'No permitted work shall be energized before final approval.' The backfeed energizes permitted work - the 2,500 kVA step-up transformer and the ac collection system - which fall within the permit's scope of work.",
+      "status_as_of_07_14_2025": "Final inspection booked for 07/24/2025; not yet performed; final approval not yet issued.",
+      "headroom_days": 5
+    },
+    "actions_before_07_29_2025": [
+      {
+        "who": "Tamsworth Electrical Constructors Inc. (permit holder, Alleron Electrical Contractor Lic. #EC-11847)",
+        "what": "Complete the Kelloway Township Building Department final electrical inspection under permit EP-25-0418 (booked 07/24/2025) and obtain the Building Department's final approval."
+      },
+      {
+        "who": "Kelloway Township Building Department (Graham Telford, Electrical Inspector)",
+        "what": "Perform the final inspection and issue (or withhold) final approval under permit EP-25-0418."
+      },
+      {
+        "who": "Halbray Community Solar LP (Imogen Strathe)",
+        "what": "Forward the issued Kelloway final approval to the Alleniom DER Program Office (Commissioning); keep the inverters disabled throughout the backfeed (no parallel operation before permission to operate)."
+      },
+      {
+        "who": "Alleniom Utilities, DER Program Office (Commissioning) - this letter",
+        "what": "On receipt of the final approval, confirm the backfeed date; Distribution Operations then executes the switching under its own switching order."
+      }
+    ],
+    "what_is_already_in_order": [
+      "ISA-Halbray-Field-Site-3 executed 11/18/2024; its pre-PTO backfeed term allows energizing the customer's facilities from the feeder for construction/commissioning power, with the generating facility disabled and no parallel operation before PTO.",
+      "Customer's written request received 07/09/2025 for 07/29/2025; inverters stated to stay disabled, no parallel before PTO.",
+      "Construction complete 07/03/2025; construction records (equipment, inverter-skid, auxiliary power/controls, and tracker-row-wiring schedules, Drawings E-201/E-202/E-203/E-301 Rev B) are complete and consistent with the permit and ISA scope (4 skids x 575 kW = 2,300 kW).",
+      "Utility RTU end-to-end point-to-point test accepted by SCADA/EMS Engineering 07/02/2025 (TCS-02 \u00a73.6) - under separate review.",
+      "POI recloser settings and protection coordination study issued by Distribution Protection Engineering 06/16/2025 (DPS-07 \u00a75.1); POI recloser site acceptance (items 1-7) accepted in writing 07/07/2025 (DPS-07 \u00a76.2) - both under separate review.",
+      "Revenue meter RM-0002 set by Alleniom Metering 07/08/2025.",
+      "Inverter CEL check clean: Nordreem NG-XT-225 (8) and NG-XT-125 (4) are listed in the body of the current CEL-2025-Q2 (ENG-PRC-014 \u00a74.1).",
+      "Witness test determination (ENG-PRC-014) is a PTO gate, not a backfeed gate.",
+      "SOC confirmation of live telemetry (TCS-02 \u00a75) is a PTO gate, not a backfeed gate."
+    ]
+  },
+  "inverter_total_kw_check": {
+    "computed": 2300,
+    "nameplate_kw": 2300,
+    "match": true
+  }
+}

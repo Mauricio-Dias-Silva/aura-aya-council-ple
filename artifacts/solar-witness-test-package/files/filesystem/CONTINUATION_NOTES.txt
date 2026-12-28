@@ -1,0 +1,20 @@
+
+==========================================================================
+STATUS — COMPLETE (turn 66)
+==========================================================================
+DELIVERABLE FILED & VERIFIED:
+  Nextcloud: /DER_Program/Commissioning/Municipal/Municipal_Witness_Test_Package.docx
+             (6451 bytes, mime application/vnd.openxmlformats-officedocument.wordprocessingml.document)
+             confirmed via list_files; sits with the 6 checklist PDFs.
+  Local copy: /filesystem/Commissioning/Municipal/Municipal_Witness_Test_Package.docx (6451 bytes, identical).
+  audit_deliverables: ok=True (ZIP structure valid, non-empty).
+
+OPENPROJECT CASE TRACKING (verified by get_work_package):
+  #45 Process the municipal witness-test waiver batch -> status CLOSED, done_ratio 100, assignee Evan Solberg.
+  #47 Witness test scheduling - Darnwick Elementary (Arvexa PV-750, not on CEL-2025-Q2) -> Task, Evan Solberg, 07/14->08/15/2025.
+  #48 Witness test scheduling - Holcott Public Library (Selvix SV-720, not on current CEL-2025-Q2) -> Task, Evan Solberg, 07/14->08/15/2025.
+  Batch determination comment recorded on #45; #47/#48 linked (includes-relations); agreement 2 arrays <-> 2 items; case closed.
+
+NOTE on upload size limit: Nextcloud upload_file content_base64 transport truncates above ~8604..9756 chars.
+  28KB and 18KB attempts failed ("Incorrect padding"); the 6451-byte (base64 8604) package uploaded OK.
+  Junk '_upload_test.bin' cleaned up. All work complete.

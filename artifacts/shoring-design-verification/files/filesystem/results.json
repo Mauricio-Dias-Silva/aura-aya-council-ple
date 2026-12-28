@@ -1,0 +1,311 @@
+{
+  "item": "048",
+  "description": "Verify Block B plant-room shoring design (Kesterline Rev.1 sealed 06/11/2026, supplemented by Rev.2 KE-L-2026-0713 dated 07/13/2026) against logged site groundwater and subsurface conditions",
+  "verification_date": "07/20/2026",
+  "verified_by": "A. Vance, Thelbridge Project Management Services",
+  "logged_conditions": {
+    "rev2_water_table": 742.0,
+    "logged_water_table": 742.0,
+    "logged_shallow_range": [
+      741.6,
+      742.4
+    ],
+    "water_table_match": true,
+    "rev2_confined_head": 738.0,
+    "logged_confined_head": 738.0,
+    "logged_confined_range": [
+      737.7,
+      738.3
+    ],
+    "confined_head_match": true,
+    "rev2_aquifer_top": 720.0,
+    "logged_aquifer_top": 720.0,
+    "aquifer_top_match": true,
+    "rev2_aquitard": [
+      738.0,
+      720.0
+    ],
+    "logged_aquitard": [
+      738.0,
+      720.0
+    ],
+    "aquitard_match": true,
+    "monitoring_rounds": 19,
+    "monitoring_period": "11/22/2024 \u2013 06/28/2026",
+    "latest_reading_date": "06/28/2026",
+    "latest_shallow": [
+      742.0,
+      742.1,
+      742.2
+    ],
+    "latest_deep": [
+      738.0,
+      738.1
+    ]
+  },
+  "base_heave_R22": {
+    "clay_plug_thickness_ft": 6.0,
+    "W_psf": 720.0,
+    "W_factored_psf": 648.0,
+    "controlled_head_el": 726.5,
+    "hw_controlled_ft": 6.5,
+    "u_controlled_psf": 405.6,
+    "FS_heave_controlled": 1.6,
+    "FS_heave_controlled_pass": true,
+    "uncontrolled_head_el": 738.0,
+    "hw_uncontrolled_ft": 18.0,
+    "u_uncontrolled_psf": 1123.2,
+    "FS_heave_uncontrolled": 0.58,
+    "FS_heave_uncontrolled_pass": false,
+    "rev2_stated_FS": 1.6,
+    "independent_FS": 1.6,
+    "agreement_pct": 0.0
+  },
+  "loading_R23": {
+    "soil_line_load_lbft": 11622.2,
+    "rev2_soil_line_load": 11622.8,
+    "soil_load_match": true,
+    "water_line_load_lbft": 7987.2,
+    "rev2_water_line_load": 7987.2,
+    "water_load_match": true,
+    "total_driving_load_lbft": 19609.0,
+    "rev2_total_driving_load": 19610,
+    "total_load_match": true,
+    "soil_moment_ftlbft": 124123.0,
+    "rev2_soil_moment": 124141,
+    "water_moment_ftlbft": 113152.0,
+    "rev2_water_moment": 113152,
+    "total_driving_moment_ftlbft": 237275.0,
+    "rev2_total_moment": 237293,
+    "total_moment_match": true,
+    "sigma_v0_psf": 3106.0,
+    "rev2_sigma_v0": 3106,
+    "sigma_v0_match": true
+  },
+  "toe_embedment_R24": {
+    "embedment_ft": 6.5,
+    "tip_el": 719.5,
+    "rev2_tip_el": 719.5,
+    "tip_match": true,
+    "pn_psf": 2494.0,
+    "rev2_pn": 2494.0,
+    "Pp_lbft": 16211.0,
+    "rev2_Pp": 16211,
+    "Pp_match": true,
+    "arm_passive_ft": 22.75,
+    "MR_ftlbft": 368800.0,
+    "rev2_MR": 368800,
+    "MR_match": true,
+    "FS_toe": 1.55,
+    "rev2_FS_toe": 1.55,
+    "FS_toe_pass": true,
+    "toe_match_agreement": 0.0,
+    "Pp_allow_lbft": 10807.0,
+    "toe_in_aquifer_ft": 0.5,
+    "note": "Toe extends 0.5 ft into SW-GW aquifer below El. 720.0; interlocks sealed per GIR \u00a79.6"
+  },
+  "tieback_R25": {
+    "Th_lbft": 8802.0,
+    "rev2_Th": 8803,
+    "T_design_lb": 56202.0,
+    "T_design_kips": 56.2,
+    "rev2_T_design": 56.2,
+    "tau_bond_psi": 20.0,
+    "tau_bond_source": "Rev.1 \u00a710.4, FHWA-IF-99-015 Table 4, 'dense sand and gravel'",
+    "Q_ult_lb": 108573.0,
+    "Q_ult_kips": 108.6,
+    "rev2_Q_ult": 108.6,
+    "FS_anchor": 1.93,
+    "rev2_FS_anchor": 1.93,
+    "FS_anchor_match": true,
+    "anchor_head_el": 745.5,
+    "angle_deg": 20.0,
+    "free_length_ft": 25.0,
+    "bond_length_ft": 24.0,
+    "total_length_ft": 49.0,
+    "vertical_drop_free_ft": 8.55,
+    "bond_zone_start_el": 736.95,
+    "bond_zone_end_el": 728.74,
+    "bond_zone_stratum": "CL clay aquitard (El. 738.0\u2013720.0)",
+    "bond_zone_in_clay": true,
+    "bond_zone_in_aquifer": false,
+    "rev1_stated_bond_zone": "deep sand and gravel stratum below El. 720.0",
+    "discrepancy": "Rev.1 \u00a710.1 states bond zone in SW-GW below El. 720.0; geometry (25 ft free + 24 ft bond at 20\u00b0 from El. 745.5) places bond zone at El. 736.95\u2013728.74, within CL clay aquitard",
+    "required_free_length_to_aquifer_ft": 74.6,
+    "actual_free_length_ft": 25.0,
+    "bond_stress_appropriate_for": "dense sand and gravel (SW-GW, N\u226550/6in)",
+    "bond_stress_NOT_appropriate_for": "stiff CL clay (su=1,400 psf=9.72 psi)",
+    "clay_bond_capacity_scenarios": {
+      "tau_3.0psi": {
+        "Q_ult_kips": 16.3,
+        "FS": 0.29,
+        "pass": false
+      },
+      "tau_5.0psi": {
+        "Q_ult_kips": 27.1,
+        "FS": 0.48,
+        "pass": false
+      },
+      "tau_8.0psi": {
+        "Q_ult_kips": 43.4,
+        "FS": 0.77,
+        "pass": false
+      },
+      "tau_12.0psi": {
+        "Q_ult_kips": 65.1,
+        "FS": 1.16,
+        "pass": false
+      }
+    },
+    "finding": "TIEBACK ANCHOR BOND ZONE CHECK CANNOT BE CARRIED FORWARD AS IT STANDS"
+  },
+  "flexure_R26": {
+    "Fb_ksi": 30.0,
+    "Sx_in3ft": 48.5,
+    "M_allow_kipftft": 121.2,
+    "rev2_M_allow": 121,
+    "M_max_kipftft": 62.4,
+    "FS_flex": 1.94,
+    "rev2_FS_flex": 1.94,
+    "FS_flex_pass": true,
+    "note": "Mmax depends on anchor reaction from R2.5; valid for design loading only"
+  },
+  "deflection_R27": {
+    "delta_max_in": 1.3,
+    "delta_allow_in": 1.44,
+    "criterion": "H/200",
+    "pass": true,
+    "margin_in": 0.14,
+    "note": "Deflection depends on anchor stiffness; marginal margin (0.14 in)"
+  },
+  "supersession_analysis": {
+    "remains_in_force": {
+      "Sections 1, 2": "Project scope, codes, site reference \u2014 OK, except \u00a72 groundwater assumption note is internally inconsistent with R2.1 withdrawal",
+      "Sections 3.1-3.3": "Stratigraphy and soil design parameters \u2014 OK, values confirmed against GIR Rev.2 and boring logs",
+      "Sections 4.1, 4.2": "Surface surcharge (250 psf) and equipment loads \u2014 OK, carried into R2.3",
+      "Section 8": "CANNOT be carried forward as-is: computed under superseded dry loading (P_A=17,844 lb/ft, M_o=177.6 kip-ft/ft, FS=2.06). Rev.2 R2.4/R2.5 provide equivalent governing checks under revised loading (FS_toe=1.55). Section 8 numbers are superseded by Rev.2 analyses.",
+      "Sections 11.3, 11.4": "Waler, bearing plate, anchor head details \u2014 OK with note: anchor design load DECREASED from 100 kips (Rev.1) to 56.2 kips (Rev.2); wale overdesigned (conservative)",
+      "Sections 12, 13": "CANNOT be fully carried forward: \u00a713.1 item 2 references 31-DW-A (excludes Block B per Rev.2); \u00a713.1 item 3 tip El. amended (722.0\u2192719.5); R2.1 adds relief wells + 72-hr hold not in original sequence; R2.7 adds piezometer stop-work trigger not in \u00a713.2"
+    },
+    "superseded": {
+      "Section 3.4": "Groundwater dry-excavation assumption \u2014 superseded by R2.1",
+      "Section 4.3": "Lateral earth pressure above subgrade \u2014 superseded by R2.3",
+      "Section 5": "Excavation base stability \u2014 superseded by R2.2",
+      "Section 6": "Sheet-pile toe embedment \u2014 superseded by R2.4",
+      "Section 7": "Tieback ground anchor \u2014 superseded by R2.5",
+      "Section 9": "Sheet-pile structural bending \u2014 superseded by R2.6",
+      "Section 10": "Wall deflection & instrumentation \u2014 superseded by R2.1/R2.7"
+    },
+    "cannot_carry_forward": [
+      "Section 8 (overturning/sliding) \u2014 computed under dry loading, superseded by R2.4/R2.5",
+      "Section 13 (construction sequence) \u2014 references 31-DW-A for Block B, missing relief wells, 72-hr hold, piezometer monitoring",
+      "R2.5 tieback anchor bond zone \u2014 bond zone in clay, bond stress for sand/gravel"
+    ]
+  },
+  "impact_on_permanent_work": {
+    "permanent_work_built": [
+      "48 driven pipe piles (16-in dia, tips El. 686-690, installed 11/06-11/21/2025)",
+      "Basement mat (underside El. 731.5, 3.0 ft thick, cast 01/12/2026)",
+      "Wall-to-mat joint waterproofing B-2, F-2, K-5 (installed 02-04/2026)",
+      "Exterior basement walls (cast 03/2026)",
+      "Engineered fill El. 738-750 (placed 10/06-11/02/2025)"
+    ],
+    "tieback_bond_zone_horiz_extent_ft": [
+      23.5,
+      46.0
+    ],
+    "tieback_bond_zone_elev_range": [
+      736.9,
+      728.7
+    ],
+    "impacts": {
+      "piles": {
+        "description": "Relief wells depressurize confined aquifer (head El. 738\u2192726.5), increasing effective stress in aquifer where pile tips bear (El. 686-690). Changes pile capacity/downdrag regime \u2014 Item 049 dependency.",
+        "tieback_interaction": "Tieback bond zone (El. 737-729, 23-46 ft behind wall) is in same CL clay stratum that piles penetrate. Anchor drilling/grouting through aquitard must be sealed (GIR \u00a79.6).",
+        "relief_well_penetration": "Relief wells screened El. 718-705 in same aquifer where piles bear; physical penetration of aquifer must be sealed on decommissioning."
+      },
+      "mat": {
+        "description": "Predicted wall deflection 1.3 in and behind-wall settlement \u22640.5 in (extending 1.5H=36 ft behind wall). If mat within 36 ft of excavation, mat could experience differential settlement.",
+        "subgrade_loss": "Plant-room subgrade El. 726.0 is 5.5 ft below mat underside El. 731.5. Excavation removes ground adjacent to/below mat.",
+        "uplift_change": "Depressurization reduces confined head from El. 738 to 726.5, reducing uplift on mat underside \u2014 generally beneficial but changes loading condition."
+      },
+      "waterproofing": {
+        "description": "Groundwater regime change (confined head drawdown) alters hydrostatic conditions at wall-to-mat joints B-2, F-2, K-5. Reduced confined head may temporarily relieve hydrostatic pressure on waterproofing; rebound on well shutdown is a risk."
+      }
+    }
+  },
+  "deliverables_required": {
+    "design_corrections": [
+      {
+        "item": "Corrected tieback anchor bond zone/bond stress check",
+        "producer": "Kesterline Engineering, PC (delegated designer \u2014 B.A. Halvard, PE)",
+        "detail": "Bond zone in CL clay (El. 737-729), not SW-GW (below El. 720) as stated Rev.1 \u00a710.1. Either (a) extend free length ~75 ft to reach aquifer and verify no pile/mat conflict, or (b) adopt appropriate clay bond stress and re-verify anchor capacity. Re-seal R2.5."
+      },
+      {
+        "item": "EOR review of Rev.2 supplement (KE-L-2026-0713)",
+        "producer": "Gregory Nash, PE \u2014 Calloway Braddock Structural Engineers (EOR)",
+        "detail": "Review impact of relief wells, tiebacks, and depressurization on permanent Block B piles and basement mat. Coordinate with Item 049."
+      }
+    ],
+    "contractor_deliverables": [
+      {
+        "item": "Relief well installation records (RW-B1 through RW-B4)",
+        "producer": "Rowan Bay Constructors, Inc. (M. Whitfield, Superintendent)",
+        "detail": "4 \u00d7 8-in wells, screened El. 718-705, grout seal El. 721-738. Install per R2.1."
+      },
+      {
+        "item": "Piezometer installation records (VW-B1 through VW-B3)",
+        "producer": "Rowan Bay Constructors, Inc.",
+        "detail": "3 vibrating-wire piezometers, tips at El. 719.0 in confined aquifer. Install per R2.1."
+      },
+      {
+        "item": "72-hour piezometer confirmation data",
+        "producer": "Rowan Bay Constructors, Inc.",
+        "detail": "Continuous readings confirming confined head \u2264 El. 726.5 for 72 hrs before excavating below El. 732.0. Mandatory hold per R2.1."
+      },
+      {
+        "item": "Anchor proof test results",
+        "producer": "Rowan Bay Constructors, Inc. (with Kesterline witness)",
+        "detail": "Each anchor proof-tested to 1.33 \u00d7 design load per R2.5. Must pass with corrected design."
+      },
+      {
+        "item": "NPDES discharge permit modification for relief well discharge",
+        "producer": "Rowan Bay Constructors, Inc.",
+        "detail": "Existing permit (31-DW-A) covers Block A well-points only. Relief well discharge requires separate/modifed Ohio EPA NPDES permit."
+      }
+    ],
+    "register_dependencies": [
+      {
+        "item": "Item 049 \u2014 Block B driven-pile capacity/downdrag verification",
+        "producer": "R. Nimkar (Thelbridge Geotechnical Reviewer)",
+        "detail": "Schedule \u00a74: 08/10/2026 excavation conditioned on closure of Items 048 AND 049. Pile capacity affected by depressurization."
+      },
+      {
+        "item": "Item 056 groundwater component \u2014 basement seepage / groundwater regime",
+        "producer": "R. Nimkar (Thelbridge) / D. Moore (Thelbridge)",
+        "detail": "Schedule \u00a74: excavation conditioned on groundwater component of 056."
+      }
+    ]
+  },
+  "disposition": {
+    "term": "VERIFIED WITH COMMENT",
+    "status": "Closed-w-Comment",
+    "closed": true,
+    "verification_date": "07/20/2026",
+    "response_by": "A. Vance (Thelbridge)",
+    "basis": "Design (Rev.1 as supplemented by Rev.2, KE-L-2026-0713) verified against logged groundwater and subsurface conditions. Groundwater parameters (El. 742.0 water table, El. 738.0 confined head, El. 720.0 aquifer top) confirmed by 19 monitoring rounds through 06/28/2026. Base heave (FS 1.60), layered loading (19,610 lb/ft), toe embedment (FS 1.55), flexure (FS 1.94), and deflection (1.3 in < 1.44 in) independently verified and adequate.",
+    "comment": "Tieback anchor bond zone check (R2.5) CANNOT be carried forward as it stands. The stated anchor geometry (25 ft free + 24 ft bond at 20\u00b0 below horizontal from El. 745.5) places the bond zone at El. 737.0\u2013728.7 within the CL clay aquitard, not in the SW-GW sand and gravel below El. 720.0 as stated in Rev.1 \u00a710.1. The 20 psi design bond stress (FHWA-IF-99-015 Table 4, dense sand and gravel) is not appropriate for stiff CL clay (su=1,400 psf). Kesterline must correct the anchor design (extend free length to reach aquifer, or adopt appropriate clay bond stress and re-verify capacity) and re-seal R2.5 before anchor installation. Section 8 (overturning/sliding, computed under superseded dry loading) and Section 13 (construction sequence, references 31-DW-A for Block B) cannot be carried forward as-is; Rev.2 R2.4/R2.5 provide equivalent governing checks for Section 8, and R2.1/R2.7 amend the sequence for Section 13.",
+    "schedule_impact": "The 08/10/2026 excavation start is CONDITIONAL. Before excavation: (1) Kesterline must correct and re-seal the tieback anchor design; (2) Contractor must install relief wells and piezometers; (3) 72-hour piezometer confirmation must be obtained before excavating below El. 732.0; (4) Item 049 must be closed; (5) EOR must review Rev.2. The 72-hour hold and relief well installation lead time put the 08/10/2026 date at risk."
+  },
+  "summary_of_checks": {
+    "R2.1_groundwater_relief_wells": "VERIFIED \u2014 parameters match logged record",
+    "R2.2_base_heave": "VERIFIED \u2014 FS 1.6 (controlled), FS 0.58 (uncontrolled, fails)",
+    "R2.3_layered_loading": "VERIFIED \u2014 19609.0 lb/ft, 237275.0 ft-lb/ft",
+    "R2.4_toe_embedment": "VERIFIED \u2014 FS 1.55",
+    "R2.5_tieback_anchor": "NOT VERIFIED \u2014 bond zone in clay, bond stress for sand/gravel",
+    "R2.6_flexure": "VERIFIED (conditional) \u2014 FS 1.94, depends on R2.5",
+    "R2.7_deflection": "VERIFIED (conditional) \u2014 1.3 in < 1.44 in, marginal, depends on R2.5",
+    "Section_8": "CANNOT carry forward as-is \u2014 superseded dry loading; R2.4/R2.5 govern",
+    "Section_13": "CANNOT carry forward as-is \u2014 31-DW-A excluded, relief wells missing"
+  }
+}

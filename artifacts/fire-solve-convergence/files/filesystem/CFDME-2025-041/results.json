@@ -1,0 +1,196 @@
+{
+  "project": "CFDME-2025-041",
+  "case": "Ocotillo WUI Wildfire, Phase 1",
+  "disposition_date": "10/10/2025",
+  "puffing_frequency_Hz": 0.87,
+  "puffing_frequency_exact_Hz": 0.8660254037844386,
+  "puffing_period_s": 1.15,
+  "puffing_period_exact_s": 1.1547005383792517,
+  "fire_diameter_D_m": 3.0,
+  "cetegen_ahmed_formula": "f = 1.5 * D^(-1/2) Hz",
+  "D_star_m": 3.76,
+  "D_star_exact_m": 3.7423,
+  "D_star_note": "value of record per scoping memo section 5 and three-grid study; deterministic recompute = 3.7423 m",
+  "dx_fine_m": 0.5,
+  "D_star_over_dx": 7.52,
+  "D_star_over_dx_computed": 7.48,
+  "Q_dot_MW": 30.1,
+  "pope_resolved_tke_fraction": 0.84,
+  "run_observed_period_s": 1.15,
+  "run_observed_freq_Hz": 0.87,
+  "run_T_amplitude_K": 40.0,
+  "run_Uz_amplitude_mps": 2.4,
+  "grid_study_fine_period_s": 1.15,
+  "period_closeness_pct": 0.41,
+  "freq_closeness_pct": 0.41,
+  "startup_time_s": 8.0,
+  "n_puffing_periods_min": 20,
+  "end_time_min_s": 31.09,
+  "end_time_exact_s": 31.094010767585033,
+  "n_samples_per_period_min": 25,
+  "write_interval_max_s": 0.0462,
+  "write_interval_exact_s": 0.04618802153517007,
+  "samples_per_period_check": 25.0,
+  "authorized_controlDict": {
+    "application": "fireFoam",
+    "startFrom": "latestTime",
+    "startTime": 0,
+    "stopAt": "endTime",
+    "endTime_s": 31.09,
+    "deltaT": 0.001,
+    "adjustTimeStep": "yes",
+    "writeControl": "adjustableRunTime",
+    "writeInterval_s": 0.0462,
+    "purgeWrite": 0,
+    "writeFormat": "ascii",
+    "writePrecision": 8,
+    "writeCompression": "off",
+    "timeFormat": "general",
+    "runTimeModifiable": true,
+    "maxCo": 0.9,
+    "maxDeltaT_s": 0.01
+  },
+  "mulshi_controlDict": {
+    "application": "fireFoam",
+    "startFrom": "startTime",
+    "startTime": 0,
+    "stopAt": "endTime",
+    "endTime": 2000,
+    "deltaT": 0.01,
+    "adjustTimeStep": "no",
+    "writeControl": "timeStep",
+    "writeInterval": 100,
+    "purgeWrite": 0,
+    "writeFormat": "ascii",
+    "writePrecision": 6,
+    "writeCompression": "off",
+    "timeFormat": "general",
+    "runTimeModifiable": true,
+    "maxCo": null,
+    "maxDeltaT": null
+  },
+  "differing_entries": [
+    [
+      "startFrom",
+      "startTime",
+      "latestTime"
+    ],
+    [
+      "endTime",
+      2000,
+      31.09
+    ],
+    [
+      "deltaT",
+      0.01,
+      0.001
+    ],
+    [
+      "adjustTimeStep",
+      "no",
+      "yes"
+    ],
+    [
+      "writeControl",
+      "timeStep",
+      "adjustableRunTime"
+    ],
+    [
+      "writeInterval",
+      100,
+      0.0462
+    ],
+    [
+      "writePrecision",
+      6,
+      8
+    ],
+    [
+      "maxCo",
+      "absent",
+      0.9
+    ],
+    [
+      "maxDeltaT",
+      "absent",
+      0.01
+    ]
+  ],
+  "cost": {
+    "study_simulated_s": 40.0,
+    "study_wall_clock_min": 345,
+    "study_wall_clock_h": 5.75,
+    "rate_h_per_s": 0.14375,
+    "rate_min_per_s": 8.625,
+    "per_case_wall_clock_min": 268.2,
+    "per_case_wall_clock_h": 4.47,
+    "per_case_hh": 4,
+    "per_case_mm": 28,
+    "n_cases": 6,
+    "matrix_wall_clock_min": 1609.1,
+    "matrix_wall_clock_h": 26.82,
+    "matrix_hh": 26,
+    "matrix_mm": 49
+  },
+  "courant": {
+    "maxCo_limit": 0.9,
+    "maxCo_observed": 0.9,
+    "courant_margin": 0.0,
+    "dt_avg_study_s": 0.0022,
+    "n_time_steps_authorized": 14134.0,
+    "n_writes_authorized": 673.0
+  },
+  "attempt3": {
+    "wall_clock_min": 401,
+    "wall_clock_h": 6.68,
+    "cores": 64,
+    "user_cpu_hours": 424.3,
+    "iterations": 800,
+    "ratio_to_authorized": 1.5,
+    "diff_min": 132.8,
+    "diff_hh": 2,
+    "diff_mm": 13
+  },
+  "inlet": {
+    "Uref_mps": 8.0,
+    "Zref_m": 6.1,
+    "z0_m": 0.03,
+    "d_m": 0.0,
+    "flowDir_deg": 240,
+    "flowDir_vector": [
+      -0.5,
+      -0.866,
+      0.0
+    ],
+    "bc_type": "atmBoundaryLayerInletVelocity"
+  },
+  "mesh": {
+    "production_cells": 11214862,
+    "production_domain_top_m": 40.0,
+    "study_fine_cells": 11196000,
+    "study_fine_domain_top_m": 60.0,
+    "nonorth_max_deg": 58.34,
+    "skew_max": 2.14,
+    "aspect_max": 8.42,
+    "checkMesh": "Mesh OK",
+    "nonorth_limit_deg": 65,
+    "skew_limit": 4
+  },
+  "standards": {
+    "modeling_standard": "CFDME_Modeling_Standards_Fire_rev4",
+    "verification_standard": "CFDME_QA_Verification_Standard_rev3",
+    "units_sop": "CFDME_Units_SOP_rev2",
+    "falk_basis": "20251009_Falk_runtime_projection_basis.eml"
+  },
+  "reviewer": {
+    "name": "Marguerite Falk, PE",
+    "title": "Technical Director & Reviewing Engineer",
+    "pe_number": "AZ PE #42798"
+  },
+  "principal": {
+    "name": "Gordon Selby, PE",
+    "title": "Owner & Principal Engineer",
+    "pe_number": "AZ PE #48213"
+  },
+  "stamp_boundary": "CFD thermal analysis only. Fire-resistance rating certified separately by others."
+}

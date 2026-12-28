@@ -1,0 +1,19 @@
+The memo renders cleanly as a 7-page letter-size document with proper letterhead, header table, and all sections. All deliverables are verified. The task is complete.
+
+## Summary
+
+**Delivered:** `/filesystem/Memo_to_Callaway_Spillway_2026-10-31.docx` (7 pages, dated 10/31/2026, to Garrett Nokes/Callaway Land Partners for signature), with supporting single-source-of-truth files `/filesystem/calc_model.py` and `/filesystem/results.json`. All audited clean (audit ok=True; governing numbers cross-checked by independent computation within 1% via `verify_domain`).
+
+**Committed dispositions (one per question, no options):**
+
+1. **Does the spillway as drawn hold up?** — It holds up for the accepted 100-year design event but **not** under the engineer's own revised hydrology, and its exceedance-safety function is unverified. Accepted 100-yr, 24-hr WSE = 2,857.91 ft NAVD88 [MDS App. D-2; C-9; HGL] sits 0.59 ft below the spillway crest (2,858.50 ft) and 1.29 ft below the top of berm (2,859.20 ft), so the spillway is not engaged in the design event and 1.29 ft ≥ the CCRFCD 1.0 ft minimum [P2C G-3]. But the 09/25/2026 preliminary detention calc requires 8.1 ac-ft [PREL] vs. the basin's 8.02 ac-ft capacity to the berm top [C-9; MDS] — a 0.08 ac-ft deficit that overtops the berm (implied WSE ≈ 2,859.262 ft, 0.062 ft overtop).
+
+2. **Can we answer G-4 with what's on the sheet today?** — **No.** Freeboard (1.29 ft) and apron geometry (15 ft × 20 ft grouted riprap, D50 = 12 in, to grade 2,853.00 ft) and erosion materials are shown [C-9], but the sizing calculation G-4 requires is absent (no design discharge, no broad-crested weir rating, no head-over-crest check, no apron stability check, no dimensioned section), and the freeboard callout is internally wrong (prints 0.71 ft where 2,858.50 − 2,857.91 = 0.59 ft; basin notes say 0.60 ft). The internal QA/QC [QAQC Tab 3, item 27] missed the 0.12 ft discrepancy.
+
+3. **Do the revisions trigger an amendment to the accepted master study?** — **Yes.** The only defensible sizing basis in the record (the PREL calc) departs from the accepted Master Drainage Study on six explicit amendment triggers [FCD letter; MDS §4.4, §7.3]: tributary area 40.0 → 66.5 ac (+26.5 ac offsite re-attributed to the Phase 3 basin, which MDS §2.3 routes to the Phase 1 basin); impervious 42% → 65%; storage 6.4 → 8.1 ac-ft; rainfall 2.38 → 2.42 in (6-hr); basin geometry/location; and a 6.0 cfs phase-specific release the FCD letter expressly prohibits. A formal amendment and CCRFCD re-review must precede approval of the revised C-9.
+
+4. **What the spillway detail/basin notes say on C-9** — broad-crested weir on the east berm, crest 2,858.50 ft, L = 20 ft, width = 6 ft, 12×18-in ACB over geotextile, 15×20 ft grouted-riprap apron (D50 = 12 in) to grade 2,853.00 ft; basin sized to 6.4 ac-ft between bottom 2,851.00 ft and WSE 2,857.91 ft, keyed to MDS Table 4-1/accepted 02/28/2022, freeboard 1.29 ft, HOA-owned in Common-Area Parcel "E" [C-9; C-6].
+
+5. **Where the overflow ends up** — over the east-berm crest, down the grouted-riprap apron to natural grade 2,853.00 ft, into a downstream open swale within Common-Area Parcel "E," terminating at the **Windmill Lane gutter line** (south-boundary public street) — bypassing the controlled 30-in RCP / 78-cfs shared outfall at the SW corner. That downstream swale is not detailed or easemented on C-9 (Section B-B is the basin transverse section), a gap contributing to G-4 [C-9; C-6].
+
+**Path forward recorded in the memo:** prepare and secure CCRFCD acceptance of a formal master-study amendment first; then revise C-9 to add the weir sizing calculation, dimensioned spillway section, apron stability check, correct the freeboard callout, and dimension/easement the downstream swale; confirm the emergency discharge to the Windmill Lane gutter is acceptable to CCRFCD; re-run the HGL on the accepted revised basis.

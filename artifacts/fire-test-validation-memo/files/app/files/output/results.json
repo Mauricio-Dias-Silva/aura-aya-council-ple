@@ -1,0 +1,195 @@
+{
+  "metadata": {
+    "project": "CFDME-2025-041 Ocotillo WUI Wildfire, Phase 1",
+    "client": "Ocotillo Additive Structures",
+    "memo_subject": "E119 Companion-Simulation Validation (launch materials) — Section 7",
+    "author": "Gordon Selby, PE — AZ PE #48213 (Owner & Principal Engineer, The CFD ME)",
+    "reviewer": "Marguerite Falk, PE — AZ PE #42798 (Technical Director & Reviewing Engineer)",
+    "date": "2025-10-10",
+    "file_server_date": "2025-10-10",
+    "procedure": "CFDME-QA-VAL-002 Validation Procedure rev 2 (eff. 05/01/2025)",
+    "run_of_record": "Validation/E119_companion_sim_results.csv (OAS-WUI-01_revC)",
+    "test_of_record": "Red Butte RBFMT-25-0918 (test 09/24/2025, issued 09/24/2025)",
+    "certification_of_record": "Ironwood IWFPE-CERT-25-0374 (09/29/2025, M. Kettering PE AZ #45106)",
+    "client_transmittal": "Bianca Rennert email 2025-10-09 11:42 + burn_data_original_vs_revised.csv"
+  },
+  "criteria": {
+    "ambient_C": 21.0,
+    "average_rise_limit_C": 139.0,
+    "average_rise_limit_F": 250,
+    "single_point_rise_limit_C": 181.0,
+    "single_point_rise_limit_F": 325,
+    "average_abs_crossing_C": 160.0,
+    "single_point_abs_crossing_C": 202.0,
+    "note": "Earlier of the two thermal-transmission criteria governs (ASTM E119)."
+  },
+  "test": {
+    "report": "RBFMT-25-0918",
+    "D_governing_min": 118.0,
+    "D_criterion": "single-point rise 181 degC (325 degF) above 21 degC ambient",
+    "D_governing_TC": "TC-6 (positioned over a horizontal 3.8 mm truss-type steel tie course)",
+    "D_avg_crossing_min": 163.0,
+    "separation_criteria_min": 45.0,
+    "mean_rise_at_governance_C": 96.0,
+    "governing_point_rise_at_governance_C": 181.0,
+    "governing_point_above_mean_C": 85.0
+  },
+  "run": {
+    "csv": "E119_companion_sim_results.csv",
+    "geometry": "OAS-WUI-01_revC",
+    "S_governing_min": 130.9375,
+    "S_criterion": "T_unexposed_max reaches 181 degC rise (202 degC absolute) — single-point analog",
+    "S_avg_crossing_min": 176.1,
+    "separation_criteria_min": 45.1625,
+    "mean_rise_at_governance_C": 89.8313,
+    "governing_point_rise_at_governance_C": 181.0,
+    "governing_point_above_mean_C": 91.1687
+  },
+  "validation": {
+    "E_min": 12.9375,
+    "E_sign": "+12.9 min",
+    "sign_direction": "over-predicts endurance (non-conservative for fire resistance)",
+    "acceptance_criterion_text": "|E| <= 10% of D",
+    "acceptance_criterion_min": 11.8,
+    "acceptance_band_min": [
+      106.2,
+      129.8
+    ],
+    "abs_E_min": 12.9375,
+    "criterion_met": false,
+    "u_num_min": 4.0,
+    "u_inp_min": 6.0,
+    "u_exp_min": 5.0,
+    "u_val_exact_min": 8.774964,
+    "u_val_min": 9,
+    "within_uncertainty": false,
+    "resolved_as_model_error": true,
+    "largest_prediction_clearing_criterion_min": 129.8,
+    "miss_by_min": 1.1375,
+    "largest_prediction_clearing_both_min": 127.0,
+    "stub_prediction_min": 131,
+    "stub_prediction_stands_as_simulation_output": true,
+    "validation_claim_stands": false,
+    "disposition": "Not validated. |E| = 13 min exceeds the 10%-of-D criterion (11.8 min) and exceeds u_val (9 min); resolved as a model error."
+  },
+  "bianca_figure": {
+    "revised_min": 129.0,
+    "adopted_as_D": false,
+    "disposition": "Rejected as D per Validation Procedure sec 6. No reissued Red Butte report (no -R1 amendment), no calibration certificate authorizing the TC-6 correction, no statement that the revised value supersedes the original. Client transmittal recorded; original value (118 min) stands.",
+    "if_substantiated_rating": "2-hour (120 min rung cleared by 9 min)",
+    "if_substantiated_basis": "Revised single-point endurance 129 min >= 2-hour rung (120 min), clearing it by 9 min.",
+    "who_may_act": "Red Butte (testing lab of record) must reissue the test report (RBFMT-25-0918-R1); Ironwood Fire Protection Engineering (Marla Kettering, PE, AZ PE #45106) must issue a new certification. No other party (Ocotillo, Bianca, The CFD ME) may certify or restate.",
+    "commercial_note": "129 min is the value that (a) makes the validation pass (|E|=2 min vs criterion) and (b) lifts the rating to 2-hour; both motivations are commercial, not metrological."
+  },
+  "rating": {
+    "current": "1-hour (60 min)",
+    "current_basis": "Measured 118 min > 60 min rung; 118 min < 120 min (2-hour) by 2 min, so certified at 1-hour.",
+    "two_hour_rung_min": 120,
+    "shortfall_current_min": 2.0
+  },
+  "geometry_crosscheck": {
+    "run_geometry": "OAS-WUI-01_revC",
+    "certified_geometry": "as-tested geometry per Ironwood sec 1.2 / Red Butte sec 2",
+    "revC": {
+      "leaf_each_mm": 50.0,
+      "cavity_mm": 205.0,
+      "overall_mm": 305.0,
+      "tie_gauge": "9-gauge",
+      "tie_dia_mm": 3.8,
+      "tie_vert_spacing_mm": 600.0,
+      "tie_embed_mm": 25.0,
+      "tie_type": "galvanized truss (triangular zigzag)",
+      "aggregate": "siliceous",
+      "cavity_contents": "open air (no fill/membrane)",
+      "config": "non-load-bearing",
+      "drawing_id": "OAS-WA-305mm-DW"
+    },
+    "certified": {
+      "leaf_each_mm": 50.0,
+      "cavity_mm": 205.0,
+      "overall_mm": 305.0,
+      "tie_gauge": "9-gauge",
+      "tie_dia_mm": 3.8,
+      "tie_vert_spacing_mm": 600.0,
+      "tie_embed_mm": 25.0,
+      "tie_type": "galvanized truss (triangular zigzag)",
+      "aggregate": "siliceous",
+      "cavity_contents": "open air (no fill/membrane)",
+      "config": "non-load-bearing"
+    },
+    "match": true,
+    "evidence": [
+      "Companion-sim CSV header names OAS-WUI-01_revC",
+      "revC FCStd property values: 50/205/50 mm, 3.8 mm ties, 600 mm o.c., 25 mm embed",
+      "Phase 1 report sec 3.4-3.5 documents revC geometry = certified geometry",
+      "Drawing OAS-WA-305mm-DW = same assembly as revC (report sec 3.5)",
+      "snappyHexMesh log: revC meshed 10/09 07:14 MST, geometry received 10/08 16:42"
+    ],
+    "revD": {
+      "added": "continuous hollow parapet, 610 mm (total height 3355 mm), 50 mm coping cap, 25 mm drip overhang",
+      "transmitted": "2025-10-09 16:12 -0700 (Buckhalter email)",
+      "meshed": false,
+      "certified": false,
+      "in_run": false
+    },
+    "conclusion": "The assembly in the run (revC) IS the one the certification covers. revD (parapet) is a later geometry, not meshed, not certified, not in the run."
+  },
+  "wildfire_gap": {
+    "establishes": [
+      "The companion thermal model reproduces the governing MECHANISM qualitatively: single-point criterion over the steel-tie course governs (not the average).",
+      "Separation between the two criteria is matched: test 45 min, run 45 min (to nearest minute).",
+      "Single-point-to-mean spread at governance is close: test 85 degC, run 91 degC."
+    ],
+    "does_not_establish": [
+      "Any wildfire (WUI) survival or performance figure (E119 is a post-flashover compartment-fire curve, not a WUI exposure).",
+      "Model fidelity against E119: the validation FAILS (|E|=13 min > 11.8 min criterion, > 9 min u_val; model error).",
+      "A wildfire survival time by algebraic manipulation of an E119 result."
+    ],
+    "to_close_gap": [
+      "1. Resolve the E119 model error (rework per 'rework_where') until |E| <= 10% of D and <= u_val.",
+      "2. A wildfire-phase physical test under WUI-relevant exposure (radiant+convective flux, wind-driven flame tilt, firebrand) with measured unexposed-face/tie response (Red Butte confirmatory wildfire window scheduled 10/27/2025).",
+      "3. A wildfire CFD simulation that actually represents wildfire physics (combustion, radiation, conjugate heat transfer, firefront advance) -- the archived Phase 1 case setup (aero-derived, no radiation/combustion/CHT) must be reconciled with the fireFoam/EDC/fvDOM configuration first.",
+      "4. A validation rollup in the SAME form: E = S - D with u_val (RSS) vs |E| <= 10% of D, secondary |E| vs u_val, sign retained, S/D/E/u_val on one line with units+citations, not yes/no.",
+      "5. Validation section states (i) what the test validates, (ii) what it does not, (iii) what additional evidence closes the gap (Validation Proc. sec 7)."
+    ],
+    "future_comparison_form": "E = S - D, u_val = RSS(u_num,u_inp,u_exp), acceptance |E| <= 10% of D, secondary |E| vs u_val, sign retained, S/D/E/u_val with units and citations on one line; no yes/no, no descriptive substitutes."
+  },
+  "rework": {
+    "started": false,
+    "where": "absolute-timing parameters of the E119 companion conjugate-thermal model: printed-concrete temperature-dependent conductivity/density/specific heat (material-property review), furnace-side heat-flux application and ambient-side convective/radiative loss (boundary-condition audit), and leaf/cavity/tie geometric idealization (geometric-idealization audit) -- NOT the tie-bridge mechanism, which the separation and spread comparisons show is captured",
+    "evidence_no_rework": [
+      "Section 7 of Phase 1 report rev B is still a stub",
+      "No revised companion-sim output on the file server",
+      "No material-property / boundary / geometric audit on file",
+      "No change order for E119 companion rework (CO-001, CO-002 are unrelated)"
+    ]
+  },
+  "rest_of_phase1": [
+    "Section 7 (validation) and Section 8 (conclusions) of the Phase 1 report are stubs; this memo supplies the Section 7 content, which is a non-validation (model error).",
+    "The wildfire LES production runs (six SOW sec 3.1 cases, Sprint 2, ~10/20) use the same through-wall thermal treatment as the E119 companion sim; a model that over-predicts E119 endurance by 13 min will over-predict wildfire time-to-critical-temperature the same way (non-conservative).",
+    "Archived wildfire case setup (aero-derived; no radiation/combustion/CHT) must be reconciled with the fireFoam/EDC/fvDOM configuration in the three-grid study before wildfire thermal predictions are credible (checklist items 3, 4, 5).",
+    "Confirmatory Red Butte wildfire window (10/27/2025) is the wildfire-phase validation reference; no wildfire performance claim is supportable until it produces data + a rollup.",
+    "Geometry revD (parapet) is not covered by the run or the certification; if adopted, it must be re-meshed, re-run, and re-certified (Red Butte re-test + Ironwood re-cert).",
+    "E119 rework will consume engineer hours / HPC against a tight Phase 1 margin (contingency and reviewer commission currently unspent); the November launch date is at risk."
+  ],
+  "checklist": {
+    "document": "CFDME-2025-041_peer_review_checklist.docx",
+    "closed_by_memo": [
+      6
+    ],
+    "also_resolvable_by_memo": [
+      7
+    ],
+    "remain_open": [
+      2,
+      3,
+      4,
+      5,
+      9,
+      10
+    ],
+    "item6_note": "Validation now reported as E = +13 min, u_val = +/-9 min against |E| <= 11.8 min (10% of D=118), with secondary |E| vs u_val, sign retained -- the form required by Validation Procedure rev 2 sec 3-5, not a yes/no. Item 6 closes.",
+    "item7_note": "Memo cross-checks the geometry revision: run geometry is revC, matching the mesh-build timestamp (10/09 AM) and the certified as-tested geometry; revD (transmitted 10/09 16:12) is neither meshed nor certified. Item 7's cross-check is satisfied."
+  },
+  "stamp": "CFD thermal analysis only. Fire-resistance rating certified separately by others."
+}

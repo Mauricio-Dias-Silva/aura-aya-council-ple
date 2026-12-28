@@ -1,0 +1,201 @@
+{
+  "project": {
+    "name": "Desert Sage Ranch Phase 3",
+    "job_no": "2201-03",
+    "apps": "TM-22-500041 / IP-26-100288 / FM-26-100290",
+    "sheet": "C-9 Detention Basin Details, Sections and Weir Details",
+    "comment": "G-4 (CCPW Phase 3 First-Round Comments, 10/09/2026)",
+    "memo_date": "2026-10-31",
+    "memo_to": "Garrett Nokes, VP Land Development, Callaway Land Partners"
+  },
+  "records_cited": {
+    "C9": "Sheet C-9, DSR_Ph3_Improvement_Plans_C1-C9.pdf",
+    "C6": "Sheet C-6 (detention basin plan), same plan set",
+    "C1": "Sheet C-1 (general notes), same plan set",
+    "MDS": "Master Drainage Study, Rev 1 02/2022, accepted CCRFCD 02/28/2022",
+    "FCD": "CCRFCD MDS Acceptance Letter, 02/28/2022",
+    "P2C": "CCPW Phase 2 Plan Check Comments, 1st & 2nd round (09/28 & 12/14/2022)",
+    "P3C": "CCPW Phase 3 First-Round Comments, 10/09/2026",
+    "HGL": "Phase 3 Storm Drain HGL Worksheet, 07/2026",
+    "HYD": "Phase 3 Hydrology Worksheet (sub-basins 3A-3D)",
+    "PREL": "Phase 3 Preliminary Detention Calc (MRO internal working file, 09/25/2026)",
+    "QAQC": "Phase 3 Plan Set QA/QC Checklist, 08/18/2026"
+  },
+  "freeboard": {
+    "wse_100_ft_NAVD88": 2857.91,
+    "spillway_crest_ft_NAVD88": 2858.5,
+    "top_of_berm_ft_NAVD88": 2859.2,
+    "freeboard_wse_to_berm_ft": 1.2899999999999636,
+    "crest_above_wse_ft_exact": 0.5900000000001455,
+    "crest_above_wse_ft_sheet_callout": 0.71,
+    "crest_above_wse_ft_basin_notes": 0.6,
+    "crest_below_berm_ft": 0.6999999999998181,
+    "ccrfcd_min_freeboard_ft": 1.0,
+    "meets_min_freeboard": true,
+    "callout_error_ft": 0.11999999999985445,
+    "callout_error_note": "C9 spillway detail prints 0.71 ft; arithmetic is 0.59 ft; basin notes print 0.60 ft. 0.71 conflates the 0.72 ac-ft 'freeboard reserve' storage increment with the elevation difference. QAQC Tab 3 item 27 initialled crest as matching basin section, missing the discrepancy.",
+    "source": "C9 storage table + detail + basin notes; MDS App. D-2; HGL tailwater/sensitivity; P2C G-3 (1.0 ft min, dimensioned)"
+  },
+  "basin_storage": {
+    "units": "ac-ft, NAVD88 ft",
+    "table": [
+      {
+        "elev_ft": 2851.0,
+        "storage_acft": 0.0
+      },
+      {
+        "elev_ft": 2852.0,
+        "storage_acft": 0.71
+      },
+      {
+        "elev_ft": 2853.0,
+        "storage_acft": 1.49
+      },
+      {
+        "elev_ft": 2854.0,
+        "storage_acft": 2.34
+      },
+      {
+        "elev_ft": 2855.0,
+        "storage_acft": 3.26
+      },
+      {
+        "elev_ft": 2856.0,
+        "storage_acft": 4.26
+      },
+      {
+        "elev_ft": 2857.0,
+        "storage_acft": 5.34
+      },
+      {
+        "elev_ft": 2857.91,
+        "storage_acft": 6.4
+      },
+      {
+        "elev_ft": 2858.5,
+        "storage_acft": 7.12
+      },
+      {
+        "elev_ft": 2859.2,
+        "storage_acft": 8.02
+      }
+    ],
+    "at_100yr_wse_acft": 6.4,
+    "at_spillway_crest_acft": 7.12,
+    "at_top_of_berm_acft": 8.02,
+    "phase3_allocation_acft": 6.4,
+    "allocation_source": "MDS Table 4-1; FCD letter; C9 storage table & basin notes",
+    "outflow_at_crest_cfs": 41.5,
+    "outflow_at_wse_cfs": 27.9
+  },
+  "spillway_capacity": {
+    "weir_type": "broad-crested (6 ft crest width in flow direction > 2.5H at H=0.70 ft)",
+    "weir_length_ft": 20.0,
+    "weir_width_ft": 6.0,
+    "available_head_to_berm_top_ft": 0.6999999999998181,
+    "equation": "Q = Cw * L * H^(3/2),  Q[cfs], L[ft], H[ft]",
+    "Cw_low": 2.8,
+    "Q_at_Cw_low_cfs": 32.79707304012298,
+    "Cw_working": 3.0,
+    "Q_at_Cw_working_cfs": 35.139721114417476,
+    "Cw_high": 3.3,
+    "Q_at_Cw_high_cfs": 38.65369322585923,
+    "orifice_area_sf": 1.5,
+    "orifice_only_at_wse_cfs": 18.285820736297083,
+    "design_discharge_documented": false,
+    "note": "Spillway capacity at incipient berm overtopping (H=0.70 ft) is ~35 cfs (Cw=3.0). The spillway DESIGN discharge (exceedance-storm routing) is NOT documented on C-9 or in the accepted MDS (MDS routed only the 100-yr,24-hr, which peaks at WSE 2857.91, 0.59 ft below the crest, so the spillway is not engaged in the design event). C9 asserts a 'routing check under storm exceeding 100-yr,24-hr' but shows no value or calculation.",
+    "source": "C9 detail 4/C-9; MDS App. D-2; HGL sensitivity note"
+  },
+  "amendment_triggers": {
+    "fcd_letter_clause": "Changes to detention allocations, outfall allowance, or tributary area assumptions require a formal amendment and CCRFCD re-review before construction plan approval; incl. revision of phase tributary area, impervious cover, hydrologic methodology, storage-indication input, phase boundary, detention basin location, or outfall cap. No phase-level plan approved on an un-accepted departure.",
+    "fcd_source": "FCD letter 02/28/2022; MDS Sec 4.4 & 7.3",
+    "triggers": [
+      {
+        "item": "Tributary area",
+        "accepted": 40.0,
+        "prelim": 66.5,
+        "delta_ac": 26.5,
+        "note": "PREL re-attributes 26.5 ac offsite 'from the north' to the Phase 3 basin; MDS Sec 2.3 routes ~38 ac offsite to the PHASE 1 basin. C6 plan shows only local Phase 3 runoff (SB-7 4.40 ac, SB-8 3.95 ac) to the Phase 3 basin."
+      },
+      {
+        "item": "Impervious cover",
+        "accepted_pct": 42,
+        "prelim_pct": 65,
+        "delta_pct": 23,
+        "note": "MDS Table 4-1 = 42% for Phase 3; PREL = 65% (current criteria manual Table 5-3)."
+      },
+      {
+        "item": "Storage-indication input",
+        "accepted_acft": 6.4,
+        "prelim_acft": 8.1,
+        "delta_acft": 1.6999999999999993,
+        "note": "MDS allocation 6.4 ac-ft; PREL required 8.1 ac-ft."
+      },
+      {
+        "item": "Rainfall depth (100-yr,6-hr)",
+        "accepted_in": 2.38,
+        "prelim_in": 2.42,
+        "delta_in": 0.040000000000000036,
+        "note": "MDS = 2.38 in (atlas at time of study); PREL = 2.42 in (current atlas). Hydrologic input change."
+      },
+      {
+        "item": "Basin geometry/location",
+        "accepted": "C9: ~293'x195' top (~1.31 ac), 8.20 ft deep (2851.00->2859.20)",
+        "prelim": "2 ac footprint, 5.05 ft deep",
+        "note": "Re-grading required if PREL adopted; 'detention basin location' is an amendment trigger."
+      },
+      {
+        "item": "Phase-specific outfall discharge",
+        "accepted": "NONE (shared outfall capped Q100<=78 cfs for full 140 ac; FCD letter prohibits phase-specific outfall discharge)",
+        "prelim": "6.0 cfs phase-specific release",
+        "note": "PREL's 6.0 cfs release violates FCD letter condition."
+      }
+    ],
+    "basin_capacity_to_berm_top_acft": 8.02,
+    "prelim_required_acft": 8.1,
+    "storage_deficit_acft": 0.08000000000000007,
+    "basin_overtops_under_prel": true,
+    "implied_wse_under_prel_ft_NAVD88": 2859.262222222222,
+    "berm_overtop_depth_ft": 0.062222222222317214,
+    "conclusion": "YES -- revisions trigger a formal amendment. A defensible spillway sizing requires re-basing on the PREL hydrology (offsite tributary + 65% impervious + 8.1 ac-ft), which departs from the accepted MDS on six explicit amendment triggers; and the C9 basin (8.02 ac-ft to berm top) cannot contain the 8.1 ac-ft required, so the basin must be re-sized (allocation change). CCRFCD acceptance of an amendment must precede approval of the revised C-9."
+  },
+  "overflow_path": {
+    "weir_crest_ft": 2858.5,
+    "apron": "15 ft x 20 ft grouted riprap, D50 = 12 in, weir toe to natural grade",
+    "apron_toe_grade_ft": 2853.0,
+    "downstream_swale": "open swale within Common-Area Parcel 'E' (HOA-owned basin parcel)",
+    "terminus": "Windmill Lane gutter line (south-boundary public street)",
+    "bypasses_controlled_outfall": true,
+    "controlled_outfall": "30-in RCP at west-end outlet to SW-corner shared outfall stub (inv 2850.75 ft), Q100 <= 78 cfs to regional facility",
+    "swale_detailed_on_C9": false,
+    "erosion_std": "Clark County Standard Drawing SD-402 (riprap at spillway discharge point)"
+  },
+  "phase2_precedent": {
+    "G2": "Detention basin outlet structure detail must reconcile (orifice dia + weir crest elev) with master drainage study table -- resolved Phase 2.",
+    "G3": "100-yr WSEL and freeboard shown on plan; freeboard min 1.0 ft above design HGL and DIMENSIONED -- resolved Phase 2.",
+    "phase3_C9_meets_G3_freeboard": true,
+    "phase3_C9_reconciles_stage_storage_with_MDS_D2": true,
+    "G4_is_new_bar": "Emergency-spillway SIZING (exceedance routing) not raised in Phase 2; new in Phase 3 G-4."
+  },
+  "dispositions": {
+    "Q1_can_answer_G4_with_sheet_today": {
+      "answer": "NO",
+      "rationale": "C9 shows freeboard dimensions (1.29 ft to berm; crest 0.59 ft above WSE) and apron geometry (15'x20' grouted riprap, D50=12 in, to grade 2853.00 ft) and erosion-protection materials (ACB + grouted riprap per SD-402), but it does NOT contain the SIZING CALCULATIONS G-4 requires: no spillway design discharge, no broad-crested weir rating, no head-over-crest computation, no apron exit-velocity/D50 stability check, and no dimensioned spillway SECTION (only a callout list). The freeboard callout is also internally inconsistent (0.71 ft printed vs 0.59 ft arithmetic vs 0.60 ft basin notes). G-4 cannot be closed on the sheet as drawn; C-9 must be revised."
+    },
+    "Q2_revisions_trigger_amendment": {
+      "answer": "YES",
+      "rationale": "See amendment_triggers.conclusion."
+    },
+    "Q3_spillway_detail_and_basin_notes": {
+      "answer": "Detail 4/C-9: broad-crested weir over compacted fill on the EAST berm; crest 2858.50 ft (0.59 ft above the 100-yr WSE 2857.91 ft; 0.70 ft below top of berm 2859.20 ft); L=20 ft, width=6 ft; surface 12x18-in ACB over geotextile; downstream apron 15'x20' grouted riprap D50=12 in to natural grade 2853.00 ft. Basin notes: basin sized to 6.4 ac-ft between bottom (2851.00) and WSE (2857.91), keyed to MDS Table 4-1 / accepted 02/28/2022; freeboard 1.29 ft (>= CCRFCD 1.0 ft min); spillway crest 0.60 ft above WSE (notes) / 0.70 ft below berm; basin bottom graded 0.5% to outlet; no standing water within 72 h; orifice sized to keep shared outfall <= 78 cfs; HOA-owned/maintained in Parcel E. NOTE: detail callout '0.71 ft' is erroneous (arithmetic 0.59 ft)."
+    },
+    "Q4_where_overflow_ends_up": {
+      "answer": "Over the east-berm weir crest (2858.50 ft), down the 15'x20' grouted-riprap apron (D50=12 in) to natural grade 2853.00 ft beyond the berm, then into a downstream open swale within Common-Area Parcel 'E' (HOA basin parcel), terminating at the WINDMILL LANE gutter line (south-boundary public street). This emergency path BYPASSES the controlled outfall (30-in RCP at the west-end outlet to the SW-corner shared outfall stub, capped Q100<=78 cfs to the regional facility). The downstream swale is NOT detailed/sized on C-9 (Section B-B is the basin transverse section, not the spillway swale) and no drainage easement is shown -- a gap that contributes to G-4."
+    },
+    "does_spillway_hold_up": {
+      "design_event_accepted": "YES for the 100-yr,24-hr event on the accepted MDS: routed WSE 2857.91 ft is 0.59 ft below the spillway crest and 1.29 ft below the berm top, so the spillway is NOT engaged in the design event and 1.29 ft >= CCRFCD 1.0 ft min freeboard. Storm-drain HGL is robust (sensitivity at crest TW raises HGL <=0.4 ft at S-14, freeboard >=0.5 ft).",
+      "exceedance_safety": "UNVERIFIED -- the spillway's intended function is exceedance overflow; its design discharge and the routing that establishes it are absent from C-9 and the accepted MDS. Independent broad-crested weir check gives ~35 cfs (Cw=3.0) at incipient berm overtopping (H=0.70 ft).",
+      "under_prel_hydrology": "NO -- PREL requires 8.1 ac-ft > 8.02 ac-ft basin capacity to berm top; implied 100-yr WSE ~2859.26 ft overtops the berm by ~0.06 ft, and the spillway would be engaged in the DESIGN event (it should engage only in exceedance). The basin as drawn fails under the engineer's own revised hydrology."
+    }
+  }
+}

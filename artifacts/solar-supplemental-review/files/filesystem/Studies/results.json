@@ -1,0 +1,134 @@
+{
+  "meta": {
+    "calc_model": "calc_model.py",
+    "screen_evaluation_date": "07/14/2025",
+    "procedure": "SRP-3 Rev 3 (effective 02/10/2025) \u2014 Supplemental Review Procedure",
+    "records_as_of": "07/14/2025",
+    "generated_utc": "2026-12-28 00:00 UTC"
+  },
+  "application": {
+    "applicant": "Bramwick Commons Solar LLC",
+    "project": "Bramwick Commons Solar",
+    "requested_capacity_kW": 1800.0,
+    "requested_capacity_MW": 1.8,
+    "poi_feeder": "ALN-214",
+    "substation": "Larkspur Ridge",
+    "nominal_voltage_kV": "12.47 kV",
+    "resource_type": "Solar photovoltaic",
+    "der_class": "Medium-scale (1 MW - 5 MW)",
+    "category": "Category 3 (1 MW - 5 MW export)"
+  },
+  "ami_data": {
+    "source_file": "Studies/ALN-214_AMI_Interval_Load_Export.xlsx",
+    "data_window_start": "2024-07-01 00:00",
+    "data_window_end": "2025-06-30 23:45",
+    "calendar_months": 12,
+    "complete_calendar_months": true,
+    "cadence_minutes": 15,
+    "total_intervals": 35040,
+    "timestamp_gaps": 0,
+    "daytime_window": "10:00-16:00 local clock time (interval start time)",
+    "daytime_intervals_evaluated": 8760,
+    "intervals_below_1000_kW": 0,
+    "excluded_intervals": 0,
+    "exclusion_reason": "none \u2014 no feeder outages, load transfers, or planned switching documented for ALN-214 in the screening record for the data window; no near-zero intervals present (0 intervals < 1000 kW); no timestamp gaps",
+    "overall_min_kW": 1100.0,
+    "overall_min_MW": 1.1,
+    "overall_min_timestamp": "2025-03-23 03:45",
+    "daytime_min_kW": 2400.0,
+    "daytime_min_MW": 2.4,
+    "daytime_min_timestamp": "2025-02-12 11:30",
+    "second_lowest_daytime_min_kW": 2418.0
+  },
+  "screen_A": {
+    "name": "Aggregate DER penetration on feeder",
+    "section": "SRP-3 Rev 3 \u00a73 (Screen A) / DIS-01 \u00a73",
+    "existing_DER_note": "existing-DER register (07/14/2025) carries no feeder column; HCM-2024-Q2 published available capacity nets existing interconnected DER of record at the 12/2023 underlying study (per map Basis)",
+    "queued_DER_kW": 0,
+    "queued_DER_note": "0 ALN-214 entries in Active Queue Report and 0 in On-Hold Queue Report as of 07/14/2025",
+    "requested_kW": 1800.0,
+    "total_nameplate_kW": 1800.0,
+    "total_nameplate_MW": 1.8,
+    "published_available_capacity_MW": 4.9,
+    "published_available_source": "HCM-2024-Q2, published 05/15/2024, ALN-214, Pure Generation, last study 12/2023",
+    "criterion": "total nameplate (existing + queued + requested) <= published available capacity",
+    "result": "PASS"
+  },
+  "screen_B": {
+    "name": "Voltage regulation and flicker",
+    "section": "SRP-3 Rev 3 \u00a73 (Screen B)",
+    "most_recent_planning_study": "12/2023 (underlying HCM-2024-Q2)",
+    "months_since_study": 19,
+    "within_24_months": true,
+    "published_available_capacity_MW": 4.9,
+    "requested_MW": 1.8,
+    "basis": "most recent feeder planning study within 24 months of evaluation; published available capacity reflects standard thermal/voltage/protection screens (per HCM-2024-Q2 Basis)",
+    "criterion": "requested within published available capacity reflecting voltage screens",
+    "result": "PASS"
+  },
+  "screen_C": {
+    "name": "Short-circuit contribution",
+    "section": "SRP-3 Rev 3 \u00a73 (Screen C) / DPS-07 Rev 2",
+    "basis": "HCM-2024-Q2 published available capacity (4.9 MW) for ALN-214 (Pure Generation) reflects standard thermal/voltage/protection screens per the map Basis; the requested 1.8 MW is within the feeder-level protection screen headroom",
+    "per_site_note": "per-site 87.5%-of-interrupting-rating and DPS-07 coordination-margin verification is a detailed-engineering activity (DPS-07 \u00a75.5 settings governance, \u00a76 testing) applicable to every in-scope project; not a supplemental-review failure",
+    "result": "PASS (on the distribution planning record)"
+  },
+  "screen_D": {
+    "name": "100%-of-minimum-load screen for solar",
+    "section": "SRP-3 Rev 3 \u00a74",
+    "basis_description": "daytime-window (10:00-16:00, interval start time) minimum from feeder AMI interval data; absolute overnight minimum NOT used",
+    "basis_value_kW": 2400.0,
+    "basis_value_MW": 2.4,
+    "basis_value_timestamp": "2025-02-12 11:30",
+    "requested_kW": 1800.0,
+    "requested_MW": 1.8,
+    "ratio": 0.75,
+    "margin_kW": 600.0,
+    "margin_MW": 0.6,
+    "margin_pct_of_min": 25.0,
+    "criterion": "requested DER capacity <= daytime-window minimum load",
+    "second_lowest_daytime_min_kW": 2418.0,
+    "result": "PASS"
+  },
+  "screen_E": {
+    "name": "Reverse power flow at substation",
+    "section": "SRP-3 Rev 3 \u00a73 (Screen E)",
+    "aggregate_DER_kW": 1800.0,
+    "aggregate_DER_MW": 1.8,
+    "substation_reverse_power_capability_MW": "\u2265 4.9 MW (ALN-214 is a Pure Generation feeder; its published available capacity is the certified export/reverse-power capability)",
+    "reverse_power_settings": "DPS-07 \u00a74.2 requires a utility-owned POI recloser with an ANSI 32 directional-power element for every export-capable in-scope site; Category 3 requires the POI recloser with ANSI 32 set",
+    "criterion": "aggregate DER <= substation reverse-power capability AND reverse-power protective settings in place",
+    "result": "PASS"
+  },
+  "disposition": {
+    "call": "Advance without study agreement",
+    "rationale": "All five SRP-3 Rev 3 supplemental-review screens pass on the record. Screen D passes on the corrected daytime-window (10:00-16:00) minimum of 2.4 MW (requested 1.8 MW). The v1 memo's contrary 'Study Agreement required' determination rested solely on the failed Screen D and is reversed. Although DIS-01 Table 3-1 lists the system impact study as the default medium-scale review path, DIS-01 \u00a74 expressly permits a facility that fails an initial screen to be evaluated under supplemental review as an alternative, and SRP-3 \u00a71 authorizes advancement without a full system impact study where the bounded screens can be evaluated from existing feeder data; that condition is met here (AMI interval load, hosting-capacity map, queue registers, and DPS-07 equipment requirements are all on the record). The application therefore advances on the supplemental-review track without a study agreement.",
+    "supersedes_v1": true,
+    "superseded_memo": "IS-BRAM-2025-06-25 v1 (06/25/2025)",
+    "conditions": [
+      "Protection per DPS-07 Rev 2: utility-owned POI recloser (Category 3 required) with ANSI 32 directional-power element; per-site protection coordination study and settings issued by Distribution Protection Engineering at detailed engineering.",
+      "Telemetry per TCS-02: utility-owned RTU with SCADA telemetry (Category 3 required); live telemetry to the SOC is a condition of permission to operate.",
+      "Equipment per CEL-2025-Q2: inverter/PCS on the current Certified Equipment List confirmed at detailed engineering."
+    ],
+    "filing": "File this memo to the interconnection application record within five (5) business days of screen completion per SRP-3 \u00a76; flag IS-BRAM-2025-06-25 v1 as superseded and add a cross-reference to this superseding memo to its cover."
+  },
+  "v1_memo_superseded": {
+    "doc_no": "IS-BRAM-2025-06-25",
+    "rev": "v1",
+    "date": "06/25/2025",
+    "preparer": "Priya Ranganathan, Staff Analyst, Interconnection Studies",
+    "reviewer": "Meera Vellanki, Manager, Interconnection Studies",
+    "min_basis_used_kW": 1100.0,
+    "min_basis_used_MW": 1.1,
+    "min_basis_description": "absolute overnight minimum (occurred at 2025-03-23 03:45); prohibited by SRP-3 \u00a74 ('The absolute overnight minimum shall NOT be used')",
+    "data_window_claimed": "06/24/2024 - 06/24/2025",
+    "cadence_claimed_minutes": 60,
+    "v1_result": "FAILED",
+    "v1_disposition": "Study Agreement required prior to advancement",
+    "errors": [
+      "Used the absolute overnight minimum (1.1 MW) as the Screen D basis; SRP-3 \u00a74 requires the daytime-window (10:00-16:00) minimum (2.4 MW).",
+      "Stated data window 06/24/2024-06/24/2025; the AMI record actually covers 07/01/2024-06/30/2025 (twelve complete calendar months).",
+      "Stated 60-minute interval cadence; the AMI record is at 15-minute cadence."
+    ]
+  }
+}
